@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  second-opinion:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SO_DATABASE_URL: "postgres://flagsmith:flagsmith@postgres:5432/flagsmith"
+      FLAGSMITH_API_URL: "http://flagsmith:8000"
+      FLAGSMITH_API_KEY: "${FLAGSMITH_API_KEY:-}"
+    volumes:
+      - ./second-opinion.yml:/app/second-opinion.yml:ro
+      - ./reports:/app/reports
+    command: ["analyze", "--all", "--config", "second-opinion.yml"]
+    depends_on:
+      - postgres
+      - flagsmith

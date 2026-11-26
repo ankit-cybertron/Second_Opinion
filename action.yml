@@ -1,0 +1,66 @@
+name: 'Second Opinion Experiment Gate'
+description: 'A read-only trust layer and deploy gate for Flagsmith experimentation'
+author: 'Toggle Wars Track 03 Team'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  config:
+    description: 'Path to second-opinion.yml'
+    required: false
+    default: 'second-opinion.yml'
+  experiment:
+    description: 'Feature / experiment name to evaluate'
+    required: false
+    default: ''
+  demo:
+    description: 'Run against a demo fixture without connecting to live Flagsmith'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Exit threshold: "dont-ship" (exit >= 20) or "hold" (exit >= 10)'
+    required: false
+    default: 'dont-ship'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install Second Opinion
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        pip install .
+
+    - name: Run Second Opinion Verdict Engine
+      shell: bash
+      run: |
+        CMD="so analyze"
+        if [ -n "${{ inputs.demo }}" ]; then
+          CMD="$CMD --demo ${{ inputs.demo }}"
+        elif [ -n "${{ inputs.experiment }}" ]; then
+          CMD="$CMD ${{ inputs.experiment }} --config ${{ inputs.config }}"
+        else
+          CMD="$CMD --all --config ${{ inputs.config }}"
+        fi
+
+        echo "Executing: $CMD --format md"
+        $CMD --format md > step_summary.md || EXIT_CODE=$?
+        EXIT_CODE=${EXIT_CODE:-0}
+
+        cat step_summary.md >> $GITHUB_STEP_SUMMARY
+        cat step_summary.md
+
+        FAIL_ON="${{ inputs.fail-on }}"
+        if [ "$FAIL_ON" = "hold" ] && [ $EXIT_CODE -ge 10 ]; then
+          echo "::error::Second Opinion halted deployment (Exit Code $EXIT_CODE)"
+          exit $EXIT_CODE
+        elif [ "$FAIL_ON" = "dont-ship" ] && [ $EXIT_CODE -ge 20 ]; then
+          echo "::error::Second Opinion vetoed deployment with DON'T SHIP (Exit Code $EXIT_CODE)"
+          exit $EXIT_CODE
+        fi

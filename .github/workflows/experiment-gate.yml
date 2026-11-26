@@ -1,0 +1,19 @@
+name: Experiment Deploy Gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  gate:
+    name: Evaluate Experiment Rollout Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Evaluate Rollout Trust Gate
+        uses: ./
+        with:
+          demo: 'hidden-harm'
+          fail-on: 'dont-ship'

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Run Test Suite
+        run: |
+          python -m unittest discover -s tests -p "test_*.py"
+
+      - name: Verify All 7 Golden Scenarios
+        run: |
+          so analyze --demo honest-win
+          so analyze --demo srm || test $? -eq 20
+          so analyze --demo hidden-harm || test $? -eq 20
+          so analyze --demo novelty || test $? -eq 20
+          so analyze --demo guardrail || test $? -eq 20
+          so analyze --demo dirty-events || test $? -eq 20
+          so analyze --demo peeking-aa || test $? -eq 10

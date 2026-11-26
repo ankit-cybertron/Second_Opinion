@@ -1,0 +1,30 @@
+# Second Opinion Configuration File
+# Read-only trust layer and deploy gate for Flagsmith Experimentation
+
+source: postgres://flagsmith:flagsmith@localhost:5432/flagsmith
+
+flagsmith:
+  api_url: http://localhost:8000
+  api_key_env: FLAGSMITH_API_KEY
+
+experiments:
+  checkout_button:
+    environment: Development
+    primary:
+      event: purchase
+      aggregation: occurrence
+      direction: up
+    guardrails:
+      - event: refund_requested
+        aggregation: occurrence
+        direction: down
+        tolerance: 0.10
+    segments:
+      - platform
+      - plan
+    expected_split:
+      control: 0.5
+      treatment: 0.5
+    min_arm_identities: 50
+    min_arm_conversions: 5
+    expected_loss_cap: 0.001
