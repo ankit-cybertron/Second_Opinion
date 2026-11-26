@@ -1,0 +1,50 @@
+{
+  "name": "second-opinion-vscode",
+  "displayName": "Second Opinion for Flagsmith",
+  "description": "Read-only trust layer and deploy gate for Flagsmith experimentation",
+  "version": "0.1.0",
+  "publisher": "flagsmith",
+  "license": "BSD-3-Clause",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Testing",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "secondOpinion.analyze",
+        "title": "Second Opinion: Analyze Experiment",
+        "category": "Second Opinion"
+      },
+      {
+        "command": "secondOpinion.openReport",
+        "title": "Second Opinion: Open Interactive Report",
+        "category": "Second Opinion"
+      },
+      {
+        "command": "secondOpinion.branchRun",
+        "title": "Second Opinion: Run Local Branch A/B Test",
+        "category": "Second Opinion"
+      }
+    ],
+    "configuration": {
+      "title": "Second Opinion",
+      "properties": {
+        "secondOpinion.cliPath": {
+          "type": "string",
+          "default": "so",
+          "description": "Path to the 'so' CLI executable"
+        },
+        "secondOpinion.configFile": {
+          "type": "string",
+          "default": "second-opinion.yml",
+          "description": "Path to second-opinion.yml configuration file"
+        }
+      }
+    }
+  }
+}
