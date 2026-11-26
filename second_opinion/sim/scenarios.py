@@ -2,9 +2,9 @@
 Scenario registry and expected verdict definitions for Second Opinion.
 """
 
-from typing import Dict, Any
+from typing import Any
 
-SCENARIO_CONFIGS: Dict[str, Dict[str, Any]] = {
+SCENARIO_CONFIGS: dict[str, dict[str, Any]] = {
     "honest-win": {
         "description": "Clean experiment with authentic +25% lift (8% to 10%) across 6,000 identities.",
         "primary_metric": "purchase",
@@ -61,8 +61,8 @@ SCENARIO_CONFIGS: Dict[str, Dict[str, Any]] = {
         "guardrails": [],
         "segments": [],
         "expected_split": {"control": 0.5, "treatment": 0.5},
-        "expected_verdict": "DON'T SHIP",
-        "expected_exit_code": 20,
+        "expected_verdict": "HOLD",
+        "expected_exit_code": 10,
         "failing_check": "C7",
     },
     "peeking-aa": {

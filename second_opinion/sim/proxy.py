@@ -6,13 +6,13 @@ measures latency and error rates, emits experiment events, and evaluates verdict
 """
 
 from __future__ import annotations
-import time
+
 import hashlib
 import json
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Any, Callable
+import time
+from dataclasses import dataclass
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
-from urllib.error import URLError, HTTPError
 
 
 @dataclass
@@ -22,7 +22,7 @@ class ProxyRequestRecord:
     target_url: str
     status_code: int
     latency_ms: float
-    error: Optional[str] = None
+    error: str | None = None
 
 
 class BranchProxyRouter:
@@ -41,15 +41,15 @@ class BranchProxyRouter:
         self.control_url = control_url.rstrip("/")
         self.treatment_url = treatment_url.rstrip("/")
         self.split_ratio = split_ratio
-        self.records: List[ProxyRequestRecord] = []
+        self.records: list[ProxyRequestRecord] = []
 
     def bucket_identity(self, identifier: str) -> str:
         """Deterministically bucket an identifier into 'control' or 'treatment'."""
-        h = hashlib.sha256(f"{self.feature_name}:{identifier}".encode("utf-8")).hexdigest()
+        h = hashlib.sha256(f"{self.feature_name}:{identifier}".encode()).hexdigest()
         norm = int(h[:8], 16) / 0xFFFFFFFF
         return "control" if norm < self.split_ratio else "treatment"
 
-    def route_request(self, identifier: str, path: str = "/", method: str = "GET", headers: Optional[Dict[str, str]] = None) -> ProxyRequestRecord:
+    def route_request(self, identifier: str, path: str = "/", method: str = "GET", headers: dict[str, str] | None = None) -> ProxyRequestRecord:
         """Route request to target branch and record exposure and performance metrics."""
         variant = self.bucket_identity(identifier)
         base_url = self.control_url if variant == "control" else self.treatment_url
@@ -83,9 +83,9 @@ class BranchProxyRouter:
         self.records.append(rec)
         return rec
 
-    def export_events(self) -> List[Dict[str, str]]:
+    def export_events(self) -> list[dict[str, str]]:
         """Converts routed traffic into Flagsmith-compatible event rows."""
-        events: List[Dict[str, str]] = []
+        events: list[dict[str, str]] = []
         base_ts = int(time.time() * 1000)
 
         for i, rec in enumerate(self.records):

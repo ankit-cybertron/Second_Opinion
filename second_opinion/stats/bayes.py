@@ -4,12 +4,9 @@ Recomputes chance to win, credible intervals, and calculates expected loss.
 """
 
 from __future__ import annotations
-import math
+
 import random
 from dataclasses import dataclass, field
-from typing import Dict, Any, Tuple, Optional, List
-
-from second_opinion.stats.math_utils import betainc
 
 try:
     import numpy as np
@@ -28,13 +25,13 @@ class BetaBinomialResult:
     absolute_lift: float
     relative_lift: float
     chance_to_win: float  # P(variant > control)
-    credible_interval_95: Tuple[float, float]  # relative lift 95% CI
+    credible_interval_95: tuple[float, float]  # relative lift 95% CI
     expected_loss: float  # E[max(control - variant, 0)]
-    control_samples_summary: Dict[str, float] = field(default_factory=dict)
-    variant_samples_summary: Dict[str, float] = field(default_factory=dict)
+    control_samples_summary: dict[str, float] = field(default_factory=dict)
+    variant_samples_summary: dict[str, float] = field(default_factory=dict)
 
 
-def sample_beta(alpha: float, beta: float, size: int, seed: Optional[int] = None) -> List[float]:
+def sample_beta(alpha: float, beta: float, size: int, seed: int | None = None) -> list[float]:
     """Sample from Beta(alpha, beta) distribution."""
     if HAS_NUMPY:
         rng = np.random.default_rng(seed)

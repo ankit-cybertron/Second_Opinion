@@ -4,9 +4,10 @@ Applies deterministic decision rules and maps outcomes to exit codes and structu
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
@@ -42,13 +43,13 @@ class VerdictResult:
     environment_key: str
     verdict: VerdictStatus
     exit_code: int
-    flagsmith_comparison: Dict[str, Any]
-    reasons: List[VerdictReason]
-    checks: List[CheckResult]
+    flagsmith_comparison: dict[str, Any]
+    reasons: list[VerdictReason]
+    checks: list[CheckResult]
     data_hash: str
-    raw_summary: Dict[str, Any] = field(default_factory=dict)
+    raw_summary: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "feature_name": self.feature_name,
             "environment_key": self.environment_key,
@@ -77,7 +78,7 @@ class VerdictResult:
 
 def evaluate_verdict(
     data: ExperimentData,
-    checks: List[CheckResult],
+    checks: list[CheckResult],
     min_arm_identities: int = 50,
     min_arm_conversions: int = 5,
     primary_metric: str = "conversion",
@@ -90,7 +91,7 @@ def evaluate_verdict(
       3. HOLD (code 10): Sequential check not safe, estimator disagreement, or non-fatal quality issues
       4. SHIP (code 0): C2 is a win, sequential safe, no vetoes or blockers
     """
-    reasons: List[VerdictReason] = []
+    reasons: list[VerdictReason] = []
 
     # 1. Check for insufficient data
     arms = data.arms
@@ -137,13 +138,16 @@ def evaluate_verdict(
         )
 
     # 2. Check for VETO and BLOCKER
-    vetoes: List[VerdictReason] = []
-    warnings: List[VerdictReason] = []
-    holds: List[VerdictReason] = []
-    passes: List[VerdictReason] = []
+    vetoes: list[VerdictReason] = []
+    c7_blockers: list[VerdictReason] = []
+    warnings: list[VerdictReason] = []
+    holds: list[VerdictReason] = []
+    passes: list[VerdictReason] = []
 
     for c in checks:
-        if c.status in ("VETO", "BLOCKER"):
+        if c.check_id == "C7" and c.status == "BLOCKER":
+            c7_blockers.append(VerdictReason(severity="BLOCKER", check_id=c.check_id, message=c.message))
+        elif c.status in ("VETO", "BLOCKER"):
             vetoes.append(VerdictReason(severity=c.status, check_id=c.check_id, message=c.message))
         elif c.status == "HOLD":
             holds.append(VerdictReason(severity="INFO", check_id=c.check_id, message=c.message))
@@ -152,9 +156,9 @@ def evaluate_verdict(
         elif c.status == "PASS":
             passes.append(VerdictReason(severity="OK", check_id=c.check_id, message=c.message))
 
-    # Priority 2: DON'T SHIP if any VETO or BLOCKER exists
+    # Priority 2: DON'T SHIP if any VETO exists (C1 blocker, C4 mix blocker, C3 veto, C4 harm, C5 veto, chance_to_win <= 0.05)
     if vetoes:
-        all_reasons = vetoes + warnings + holds + passes
+        all_reasons = vetoes + c7_blockers + warnings + holds + passes
         return VerdictResult(
             feature_name=data.feature_name,
             environment_key=data.environment_key,
@@ -166,16 +170,15 @@ def evaluate_verdict(
             data_hash=data.quality_stats.data_hash,
         )
 
-    # Priority 3: HOLD if sequential check is not safe or warnings/disagreements exist
-    # Check if C6 sequential check is HOLD
+    # Priority 3: HOLD if sequential check is not safe, C2 estimators disagree, or C7 blocker fired
     c6 = next((c for c in checks if c.check_id == "C6"), None)
     c2 = next((c for c in checks if c.check_id == "C2"), None)
 
     is_c6_hold = c6 and c6.status == "HOLD"
     is_c2_warning = c2 and c2.status == "WARNING"
 
-    if is_c6_hold or is_c2_warning or holds:
-        all_reasons = holds + warnings + passes
+    if is_c6_hold or is_c2_warning or holds or c7_blockers:
+        all_reasons = c7_blockers + holds + warnings + passes
         return VerdictResult(
             feature_name=data.feature_name,
             environment_key=data.environment_key,
@@ -201,7 +204,7 @@ def evaluate_verdict(
     )
 
 
-def _extract_flagsmith_comparison(data: ExperimentData, checks: List[CheckResult]) -> Dict[str, Any]:
+def _extract_flagsmith_comparison(data: ExperimentData, checks: list[CheckResult]) -> dict[str, Any]:
     c2 = next((c for c in checks if c.check_id == "C2"), None)
     if not c2 or not c2.evidence:
         return {}

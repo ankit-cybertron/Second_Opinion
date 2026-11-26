@@ -4,9 +4,9 @@ with automatic fallback to / acceleration from scipy/numpy if available.
 """
 
 from __future__ import annotations
+
 import math
-import random
-from typing import Tuple, List
+import statistics
 
 try:
     import numpy as np
@@ -26,7 +26,7 @@ def normal_cdf(x: float) -> float:
 def normal_quantile(p: float) -> float:
     """
     Inverse standard normal CDF (probit function).
-    Wichura's AS 241 rational approximation (accurate to machine precision).
+    Uses Python standard library NormalDist().inv_cdf (exact to machine precision).
     """
     if p <= 0.0 or p >= 1.0:
         if p == 0.0:
@@ -35,186 +35,7 @@ def normal_quantile(p: float) -> float:
             return float("inf")
         raise ValueError("p must be in (0, 1)")
 
-    q = p - 0.5
-    if abs(q) <= 0.425:
-        r = 0.180625 - q * q
-        return (
-            q
-            * (
-                (
-                    (
-                        (
-                            (
-                                (
-                                    (2.5090809287301226727e3 * r + 3.3430575583588128105e4)
-                                    * r
-                                    + 6.7265770927008700853e4
-                                )
-                                * r
-                                + 4.5921953931549871457e4
-                            )
-                            * r
-                            + 1.3731693765509461125e4
-                        )
-                        * r
-                        + 1.6213895745666901887e3
-                    )
-                    * r
-                    + 5.0685233159938838e1
-                )
-                * r
-                + 1.0
-            )
-            / (
-                (
-                    (
-                        (
-                            (
-                                (
-                                    (
-                                        (5.2264952788528545610e3 * r + 2.8729085735721942674e4)
-                                        * r
-                                        + 3.9307895800092710610e4
-                                    )
-                                    * r
-                                    + 2.1213794301586595867e4
-                                )
-                                * r
-                                + 5.3941960214247511077e3
-                            )
-                            * r
-                            + 6.8718700749205790830e2
-                        )
-                        * r
-                        + 4.2313330701600911252e1
-                    )
-                    * r
-                    + 1.0
-                )
-            )
-        )
-
-    r = p if q < 0 else 1.0 - p
-    r = math.sqrt(-math.log(r))
-    if r <= 5.0:
-        r = r - 1.6
-        val = (
-            (
-                (
-                    (
-                        (
-                            (
-                                (
-                                    (7.74545014278341407640e-4 * r + 2.2723844989269775814e-2)
-                                    * r
-                                    + 2.41780725177450611770e-1
-                                )
-                                * r
-                                + 1.27045825245236838258e0
-                            )
-                            * r
-                            + 3.64784832476320460504e0
-                        )
-                        * r
-                        + 5.76949722146069140550e0
-                    )
-                    * r
-                    + 4.63033784615654529590e0
-                )
-                * r
-                + 1.42343711074968357734e0
-            )
-            / (
-                (
-                    (
-                        (
-                            (
-                                (
-                                    (
-                                        (
-                                            1.05075007164441684324e-9 * r
-                                            + 5.47593808499534494600e-4
-                                        )
-                                        * r
-                                        + 1.51986665636164571966e-2
-                                    )
-                                    * r
-                                    + 1.48103976427480292923e-1
-                                )
-                                * r
-                                + 6.89949434429742831810e-1
-                            )
-                            * r
-                            + 1.67638483018380384940e0
-                        )
-                        * r
-                        + 2.05319162663775882187e0
-                    )
-                    * r
-                    + 1.0
-                )
-            )
-        )
-    else:
-        r = r - 5.0
-        val = (
-            (
-                (
-                    (
-                        (
-                            (
-                                (
-                                    (2.01033439929228813265e-7 * r + 2.71155556874348757815e-5)
-                                    * r
-                                    + 1.24266120338027786395e-3
-                                )
-                                * r
-                                + 2.65321895265761230229e-2
-                            )
-                            * r
-                            + 2.96560571828504891230e-1
-                        )
-                        * r
-                        + 1.78482653991729133580e0
-                    )
-                    * r
-                    + 5.46378491116411436990e0
-                )
-                * r
-                + 6.65790464350110377720e0
-            )
-            / (
-                (
-                    (
-                        (
-                            (
-                                (
-                                    (
-                                        (
-                                            2.04426310338993978564e-15 * r
-                                            + 1.42151175831644588870e-7
-                                        )
-                                        * r
-                                        + 1.84631838364100528437e-5
-                                    )
-                                    * r
-                                    + 7.86869131145613259100e-4
-                                )
-                                * r
-                                + 1.48753612908506148525e-2
-                            )
-                            * r
-                            + 1.36929880922735805310e-1
-                        )
-                        * r
-                        + 5.99832206555887937690e-1
-                    )
-                    * r
-                    + 1.0
-                )
-            )
-        )
-    return -val if q < 0 else val
+    return statistics.NormalDist().inv_cdf(p)
 
 
 def _gammainc_series(a: float, x: float) -> float:
@@ -341,7 +162,7 @@ def betainc(a: float, b: float, x: float) -> float:
         return min(1.0, max(0.0, 1.0 - (math.exp(b * math.log(1.0 - x) + a * math.log(x) - ln_beta) / b) * _betainc_cf(b, a, 1.0 - x)))
 
 
-def wilson_score_interval(successes: int, total: int, alpha: float = 0.05) -> Tuple[float, float]:
+def wilson_score_interval(successes: int, total: int, alpha: float = 0.05) -> tuple[float, float]:
     """Wilson score confidence interval for a single proportion."""
     if total == 0:
         return (0.0, 0.0)
@@ -356,7 +177,7 @@ def wilson_score_interval(successes: int, total: int, alpha: float = 0.05) -> Tu
 
 def newcombe_interval(
     x1: int, n1: int, x2: int, n2: int, alpha: float = 0.05
-) -> Tuple[float, float]:
+) -> tuple[float, float]:
     """
     Newcombe hybrid score confidence interval for the difference of two independent proportions (p2 - p1).
     Far superior to simple Wald intervals, especially for moderate or extreme proportions.

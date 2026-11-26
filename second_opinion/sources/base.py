@@ -3,23 +3,23 @@ Base abstractions and data models for event sources.
 """
 
 from __future__ import annotations
-import json
+
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Any
+from typing import Any
 
 
 @dataclass
 class RawEvent:
     environment_key: str
     event: str
-    feature_name: Optional[str]
+    feature_name: str | None
     timestamp: int  # epoch milliseconds
     identifier: str
-    value: Optional[str]
-    traits: Dict[str, Any] = field(default_factory=dict)
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    sdk_language: Optional[str] = None
-    sdk_version: Optional[str] = None
+    value: str | None
+    traits: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
+    sdk_language: str | None = None
+    sdk_version: str | None = None
 
 
 @dataclass
@@ -27,11 +27,11 @@ class IdentitySummary:
     identifier: str
     first_variant: str
     first_exposure_ts: int
-    all_variants_seen: Set[str] = field(default_factory=set)
+    all_variants_seen: set[str] = field(default_factory=set)
     is_quarantined: bool = False
-    traits: Dict[str, Any] = field(default_factory=dict)
+    traits: dict[str, Any] = field(default_factory=dict)
     # metric -> list of (ts, value)
-    metric_events: Dict[str, List[Tuple[int, Optional[float]]]] = field(default_factory=dict)
+    metric_events: dict[str, list[tuple[int, float | None]]] = field(default_factory=dict)
 
 
 @dataclass
@@ -39,17 +39,17 @@ class ArmMetrics:
     variant: str
     identity_count: int = 0
     # metric_name -> count of converting identities
-    conversions: Dict[str, int] = field(default_factory=dict)
+    conversions: dict[str, int] = field(default_factory=dict)
     # metric_name -> sum of numeric values
-    metric_sums: Dict[str, float] = field(default_factory=dict)
+    metric_sums: dict[str, float] = field(default_factory=dict)
     # trait_key -> trait_val -> count of identities
-    segment_counts: Dict[str, Dict[str, int]] = field(default_factory=dict)
+    segment_counts: dict[str, dict[str, int]] = field(default_factory=dict)
     # trait_key -> trait_val -> metric_name -> count of converting identities
-    segment_conversions: Dict[str, Dict[str, Dict[str, int]]] = field(default_factory=dict)
+    segment_conversions: dict[str, dict[str, dict[str, int]]] = field(default_factory=dict)
     # Novelty tracking: window -> metric_name -> count
     # e.g. "first_24h" -> metric -> count, "day_2_to_3" -> metric -> count
-    novelty_conversions: Dict[str, Dict[str, int]] = field(default_factory=dict)
-    novelty_identities: Dict[str, int] = field(default_factory=dict)
+    novelty_conversions: dict[str, dict[str, int]] = field(default_factory=dict)
+    novelty_identities: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -61,8 +61,8 @@ class EventQualityStats:
     duplicate_events: int = 0
     quarantined_identities: int = 0
     total_unique_identities: int = 0
-    case_whitespace_anomalies: List[Dict[str, Any]] = field(default_factory=list)
-    empty_hours: List[int] = field(default_factory=list)
+    case_whitespace_anomalies: list[dict[str, Any]] = field(default_factory=list)
+    empty_hours: list[int] = field(default_factory=list)
     data_hash: str = ""
 
 
@@ -70,12 +70,12 @@ class EventQualityStats:
 class ExperimentData:
     feature_name: str
     environment_key: str
-    variants: List[str]
-    arms: Dict[str, ArmMetrics]
-    identities: Dict[str, IdentitySummary]
+    variants: list[str]
+    arms: dict[str, ArmMetrics]
+    identities: dict[str, IdentitySummary]
     quality_stats: EventQualityStats
-    flagsmith_reported_exposures: Optional[Dict[str, int]] = None
-    flagsmith_reported_results: Optional[Dict[str, Any]] = None
+    flagsmith_reported_exposures: dict[str, int] | None = None
+    flagsmith_reported_results: dict[str, Any] | None = None
 
 
 class BaseEventSource:
@@ -86,7 +86,7 @@ class BaseEventSource:
         environment_key: str,
         feature_name: str,
         primary_metric: str,
-        guardrail_metrics: Optional[List[str]] = None,
-        segment_keys: Optional[List[str]] = None,
+        guardrail_metrics: list[str] | None = None,
+        segment_keys: list[str] | None = None,
     ) -> ExperimentData:
         raise NotImplementedError

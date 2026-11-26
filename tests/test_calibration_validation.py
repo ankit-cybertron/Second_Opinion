@@ -4,15 +4,15 @@ Proves that Second Opinion's mSPRT sequential stopping rule limits false SHIPs t
 even under repeated looks (peeking).
 """
 
-import unittest
+import os
 import random
 import sys
-import os
+import unittest
 
 sys.path.insert(0, os.path.abspath("."))
 
-from second_opinion.stats.sequential import compute_msprt_likelihood_ratio
 from second_opinion.stats.bayes import analyze_beta_binomial
+from second_opinion.stats.sequential import compute_msprt_likelihood_ratio
 
 
 class TestCalibrationValidation(unittest.TestCase):
@@ -62,7 +62,6 @@ class TestCalibrationValidation(unittest.TestCase):
             if pval <= alpha:
                 false_positives_msprt += 1
 
-            naive_rate = false_positives_naive / n_replicates
             msprt_rate = false_positives_msprt / n_replicates
 
         # Naive peeking causes severe error rate inflation (usually > 15%)

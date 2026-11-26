@@ -2,11 +2,11 @@
 Tests for CLI invocations and outputs.
 """
 
-import unittest
-import subprocess
 import json
-import tempfile
 import os
+import subprocess
+import tempfile
+import unittest
 
 
 class TestCLI(unittest.TestCase):

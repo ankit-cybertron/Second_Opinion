@@ -4,20 +4,19 @@ Times end-to-end data loading and execution of all 7 checks on 50,000 identities
 Target: Under 10.0 seconds on standard laptop hardware.
 """
 
-import time
-import tempfile
-import os
 import csv
 import json
+import os
 import random
 import sys
-import os
+import tempfile
+import time
 
 sys.path.insert(0, os.path.abspath("."))
 
-from second_opinion.sources import get_event_source
-from second_opinion.config import ExperimentConfig, PrimaryMetricConfig
 from second_opinion.cli import run_analysis_for_experiment
+from second_opinion.config import ExperimentConfig, PrimaryMetricConfig
+from second_opinion.sources import get_event_source
 
 
 def benchmark_50k_identities():
@@ -110,11 +109,11 @@ def benchmark_50k_identities():
         verdict_res = run_analysis_for_experiment(data, exp_cfg, [])
         analysis_time = time.perf_counter() - analysis_start
 
-        print(f"\nBenchmark Result:")
+        print("\nBenchmark Result:")
         print(f"  Total Processed Identities: {n_identities:,}")
         print(f"  Total Event Rows Analyzed:  {len(events):,}")
         print(f"  Execution Time:             {analysis_time:.2f} seconds")
-        print(f"  Target Threshold:           < 10.0 seconds")
+        print("  Target Threshold:           < 10.0 seconds")
         print(f"  Result Verdict:             {verdict_res.verdict.value} (Exit Code {verdict_res.exit_code})")
 
         assert analysis_time < 10.0, f"Analysis took {analysis_time:.2f}s, exceeding 10.0s threshold!"

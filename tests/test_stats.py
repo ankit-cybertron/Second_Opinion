@@ -4,18 +4,20 @@ Tests for statistical math and distributions kernel.
 
 import math
 import unittest
+
+from second_opinion.stats.bayes import (
+    analyze_beta_binomial,
+    prob_guardrail_exceeds_tolerance,
+)
+from second_opinion.stats.freq import benjamini_hochberg
 from second_opinion.stats.math_utils import (
+    chi2_sf,
+    newcombe_interval,
     normal_cdf,
     normal_quantile,
-    chi2_sf,
     wilson_score_interval,
-    newcombe_interval,
-    betainc,
 )
-from second_opinion.stats.srm import check_srm, check_contingency_independence
-from second_opinion.stats.bayes import analyze_beta_binomial, prob_guardrail_exceeds_tolerance
-from second_opinion.stats.freq import two_proportion_z_test, benjamini_hochberg
-from second_opinion.stats.sequential import compute_msprt_likelihood_ratio, check_sequential_stopping
+from second_opinion.stats.srm import check_contingency_independence, check_srm
 
 
 class TestStats(unittest.TestCase):
@@ -31,8 +33,8 @@ class TestStats(unittest.TestCase):
         self.assertTrue(chi2_sf(500.0, 1) < 1e-10)
 
     def test_intervals(self):
-        l, u = wilson_score_interval(50, 100, alpha=0.05)
-        self.assertTrue(0.40 < l < 0.41)
+        lower, u = wilson_score_interval(50, 100, alpha=0.05)
+        self.assertTrue(0.40 < lower < 0.41)
         self.assertTrue(0.59 < u < 0.60)
 
         diff_l, diff_u = newcombe_interval(100, 1000, 150, 1000)

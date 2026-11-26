@@ -3,12 +3,12 @@ ClickHouse event source implementation.
 """
 
 from __future__ import annotations
+
 import logging
-from typing import Dict, List, Optional, Any
 
 from second_opinion.sources.base import (
-    BaseEventSource,
     ArmMetrics,
+    BaseEventSource,
     EventQualityStats,
     ExperimentData,
 )
@@ -36,8 +36,8 @@ class ClickHouseEventSource(BaseEventSource):
         environment_key: str,
         feature_name: str,
         primary_metric: str,
-        guardrail_metrics: Optional[List[str]] = None,
-        segment_keys: Optional[List[str]] = None,
+        guardrail_metrics: list[str] | None = None,
+        segment_keys: list[str] | None = None,
     ) -> ExperimentData:
         if not HAS_CLICKHOUSE:
             raise ImportError("clickhouse-connect is not installed. Install with 'pip install clickhouse-connect'.")
@@ -53,7 +53,7 @@ class ClickHouseEventSource(BaseEventSource):
         GROUP BY first_variant
         """
         res = client.query(query, parameters={"env": environment_key, "feat": feature_name})
-        arms: Dict[str, ArmMetrics] = {}
+        arms: dict[str, ArmMetrics] = {}
         for row in res.result_rows:
             v, cnt = row[0], row[1]
             arms[v] = ArmMetrics(variant=v, identity_count=cnt)

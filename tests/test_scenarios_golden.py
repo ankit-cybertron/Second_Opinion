@@ -3,10 +3,11 @@ Golden tests asserting verdicts and exit codes across the seven planted-trap sce
 """
 
 import unittest
-from second_opinion.sources import get_event_source
-from second_opinion.config import ExperimentConfig, PrimaryMetricConfig
+
 from second_opinion.cli import run_analysis_for_experiment
+from second_opinion.config import ExperimentConfig, PrimaryMetricConfig
 from second_opinion.sim.scenarios import SCENARIO_CONFIGS
+from second_opinion.sources import get_event_source
 from second_opinion.verdict import VerdictStatus
 
 
@@ -17,7 +18,7 @@ class TestGoldenScenarios(unittest.TestCase):
         ("hidden-harm", VerdictStatus.DONT_SHIP, 20, "C4"),
         ("novelty", VerdictStatus.DONT_SHIP, 20, "C5"),
         ("guardrail", VerdictStatus.DONT_SHIP, 20, "C3"),
-        ("dirty-events", VerdictStatus.DONT_SHIP, 20, "C7"),
+        ("dirty-events", VerdictStatus.HOLD, 10, "C7"),
         ("peeking-aa", VerdictStatus.HOLD, 10, "C6"),
     ]
 

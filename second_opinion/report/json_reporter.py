@@ -3,8 +3,9 @@ JSON reporter for Second Opinion.
 """
 
 from __future__ import annotations
+
 import json
-from typing import Dict, Any
+
 from second_opinion.verdict import VerdictResult
 
 

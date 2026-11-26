@@ -7,10 +7,14 @@ Frequentist statistical tests:
 """
 
 from __future__ import annotations
+
 import math
 from dataclasses import dataclass
-from typing import Tuple, List, Optional
-from second_opinion.stats.math_utils import normal_cdf, normal_quantile, newcombe_interval
+
+from second_opinion.stats.math_utils import (
+    newcombe_interval,
+    normal_cdf,
+)
 
 
 @dataclass
@@ -18,7 +22,7 @@ class TwoProportionResult:
     z_statistic: float
     p_value: float
     absolute_difference: float
-    confidence_interval: Tuple[float, float]
+    confidence_interval: tuple[float, float]
     control_rate: float
     variant_rate: float
 
@@ -78,7 +82,7 @@ def two_proportion_z_test(
     )
 
 
-def benjamini_hochberg(p_values: List[float], q: float = 0.10) -> List[bool]:
+def benjamini_hochberg(p_values: list[float], q: float = 0.10) -> list[bool]:
     """
     Benjamini-Hochberg procedure for controlling False Discovery Rate (FDR).
     Returns a list of booleans indicating significance for each input p-value.
@@ -112,7 +116,7 @@ def welch_t_test(
     mean2: float,
     std2: float,
     n2: int,
-) -> Tuple[float, float]:
+) -> tuple[float, float]:
     """
     Welch's t-test for unequal variances.
     Returns: (t_statistic, p_value_approx)
@@ -130,7 +134,7 @@ def welch_t_test(
     # Degrees of freedom via Welch-Satterthwaite equation
     num = (v1 + v2) ** 2
     denom = (v1 ** 2) / (n1 - 1) + (v2 ** 2) / (n2 - 1)
-    df = num / denom if denom > 0 else 1.0
+    _df = num / denom if denom > 0 else 1.0
 
     # Normal approximation for large df or standard normal p-value
     p_val = 2.0 * (1.0 - normal_cdf(abs(t_stat)))

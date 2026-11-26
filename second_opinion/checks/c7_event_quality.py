@@ -4,7 +4,7 @@ Detects dropped events, name case anomalies, duplicates, and Flagsmith count dis
 """
 
 from __future__ import annotations
-from typing import Dict, Any, Optional
+
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
 

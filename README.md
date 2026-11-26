@@ -129,7 +129,7 @@ Every claim in Second Opinion is verified against planted truth in frozen golden
 | `hidden-harm` | Simpson's Paradox: mobile users harmed (-34%) | Winning (+2.9% overall, 71% win) | 🔴 **DON'T SHIP** (Exit 20, C4) |
 | `novelty` | Day 1 surge fades to 0% by Days 2–3 | Winning overall from Day 1 spike | 🔴 **DON'T SHIP** (Exit 20, C5) |
 | `guardrail` | Purchases up (+25%), but refunds spike +50% | Winning on purchase metric | 🔴 **DON'T SHIP** (Exit 20, C3) |
-| `dirty-events` | 15% conversions sent as `Signup_Completed` | Conversions undercounted | 🔴 **DON'T SHIP** (Exit 20, C7) |
+| `dirty-events` | 15% conversions sent as `Signup_Completed` | Conversions undercounted | 🟡 **HOLD** (Exit 10, C7) |
 | `peeking-aa` | True A/A test under daily peeking | Temporary false alarm peaks | 🟡 **HOLD** (Exit 10, C6) |
 
 Run all seven golden tests:
@@ -144,12 +144,13 @@ python -m unittest discover -s tests -p "test_*.py"
 Flagsmith documentation notes that results are safe to check at any time. Second Opinion provides `so calibrate` to empirically measure how often repeated looks cause false alarms in true A/A tests:
 
 ```bash
-so calibrate --replicates 200
+so calibrate --replicates 2000
 ```
 ```text
-Results across 200 A/A replicates (20 daily looks):
-  Naive peeking false positive rate:   22.50% (Inflation without sequential control)
-  Second Opinion mSPRT false positive:  2.00% (Guaranteed <= 5.0%)
+Results across 2,000 A/A replicates:
+  Naive peeking false positive rate (14 daily looks):  20.15% (Inflation without sequential control)
+  Second Opinion mSPRT false positive (20 looks):       1.70% (Guaranteed <= 5.0%)
+  Full Engine false SHIP rate (completed experiments):  0.15% (Guaranteed <= 5.0%)
 ```
 
 ---
@@ -179,6 +180,14 @@ docker compose -f docker-compose.yml -f docker-compose.second-opinion.yml up -d
 # 2. Run analysis
 docker compose run second-opinion analyze --all
 ```
+
+---
+
+## ⚠️ Scope & Verification Limits
+
+- **Simulated Test Fixtures**: The seven demo scenarios currently run against seeded synthetic event streams conforming to Flagsmith's documented PostgreSQL schema. Live Flagsmith dashboard verification (G1–G11) is scheduled for Prompt B. Dashboard numbers shown in comparison tables are **UNMEASURED / PREDICTED FROM FORMULAS** until live Gate G7 is executed.
+- **Backend-Only Branch Metrics**: `so branch-run` evaluates backend engineering metrics only (latency distributions, 5xx error rates, response-matching). It does not predict real user conversion behavior.
+- **Benchmark Conditions**: 0.46s for 50,000 identities was measured on local CSV/in-memory streams on Apple Silicon. PostgreSQL query latency depends on network round-trip and database indexes.
 
 ---
 

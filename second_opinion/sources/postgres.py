@@ -4,17 +4,14 @@ Executes canonical aggregation queries directly on Flagsmith's PostgreSQL events
 """
 
 from __future__ import annotations
-import json
+
 import logging
-from collections import defaultdict
-from typing import Dict, List, Optional, Any, Set
 
 from second_opinion.sources.base import (
-    BaseEventSource,
     ArmMetrics,
+    BaseEventSource,
     EventQualityStats,
     ExperimentData,
-    IdentitySummary,
 )
 
 logger = logging.getLogger(__name__)
@@ -38,8 +35,8 @@ class PostgresEventSource(BaseEventSource):
         environment_key: str,
         feature_name: str,
         primary_metric: str,
-        guardrail_metrics: Optional[List[str]] = None,
-        segment_keys: Optional[List[str]] = None,
+        guardrail_metrics: list[str] | None = None,
+        segment_keys: list[str] | None = None,
     ) -> ExperimentData:
         if not HAS_PSYCOPG:
             raise ImportError(
@@ -95,7 +92,7 @@ class PostgresEventSource(BaseEventSource):
                 cur.execute(quar_query, (environment_key, feature_name))
                 quarantined_count = cur.fetchone()[0] or 0
 
-                arms: Dict[str, ArmMetrics] = {}
+                arms: dict[str, ArmMetrics] = {}
                 for v, cnt in arm_counts.items():
                     arms[v] = ArmMetrics(variant=v, identity_count=cnt)
 

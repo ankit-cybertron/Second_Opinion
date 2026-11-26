@@ -3,7 +3,9 @@ Configuration schema and loader for second-opinion.yml.
 """
 
 from __future__ import annotations
+
 import os
+
 try:
     import yaml
     HAS_YAML = True
@@ -11,7 +13,6 @@ except ImportError:
     yaml = None  # type: ignore
     HAS_YAML = False
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Any
 
 
 @dataclass
@@ -34,10 +35,10 @@ class ExperimentConfig:
     name: str
     environment: str = "Development"
     primary: PrimaryMetricConfig = field(default_factory=lambda: PrimaryMetricConfig(event="conversion"))
-    guardrails: List[GuardrailConfig] = field(default_factory=list)
-    segments: List[str] = field(default_factory=list)
-    expected_split: Dict[str, float] = field(default_factory=dict)
-    control_variant: Optional[str] = None
+    guardrails: list[GuardrailConfig] = field(default_factory=list)
+    segments: list[str] = field(default_factory=list)
+    expected_split: dict[str, float] = field(default_factory=dict)
+    control_variant: str | None = None
     min_arm_identities: int = 50
     min_arm_conversions: int = 5
     expected_loss_cap: float = 0.001
@@ -49,7 +50,7 @@ class FlagsmithAPIConfig:
     api_key_env: str = "FLAGSMITH_API_KEY"
 
     @property
-    def api_key(self) -> Optional[str]:
+    def api_key(self) -> str | None:
         return os.environ.get(self.api_key_env)
 
 
@@ -57,7 +58,7 @@ class FlagsmithAPIConfig:
 class SecondOpinionConfig:
     source: str = "postgres://flagsmith:password@localhost:5432/flagsmith"
     flagsmith: FlagsmithAPIConfig = field(default_factory=FlagsmithAPIConfig)
-    experiments: Dict[str, ExperimentConfig] = field(default_factory=dict)
+    experiments: dict[str, ExperimentConfig] = field(default_factory=dict)
 
 
 def load_config(config_path: str = "second-opinion.yml") -> SecondOpinionConfig:
@@ -87,7 +88,7 @@ def load_config(config_path: str = "second-opinion.yml") -> SecondOpinionConfig:
     )
 
     # Experiments
-    exps: Dict[str, ExperimentConfig] = {}
+    exps: dict[str, ExperimentConfig] = {}
     for name, exp_data in data.get("experiments", {}).items():
         prim_data = exp_data.get("primary", {})
         if isinstance(prim_data, str):

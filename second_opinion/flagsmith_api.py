@@ -4,9 +4,10 @@ Discovers experiments, variants, and fetches Flagsmith-reported dashboard stats 
 """
 
 from __future__ import annotations
-import os
+
 import logging
-from typing import Dict, List, Optional, Any
+import os
+from typing import Any
 
 try:
     import httpx
@@ -20,20 +21,20 @@ logger = logging.getLogger(__name__)
 class FlagsmithClient:
     """Read-only client for Flagsmith API."""
 
-    def __init__(self, api_url: str = "http://localhost:8000", api_key: Optional[str] = None):
+    def __init__(self, api_url: str = "http://localhost:8000", api_key: str | None = None):
         self.api_url = api_url.rstrip("/")
         self.api_key = api_key or os.environ.get("FLAGSMITH_API_KEY")
 
     def is_configured(self) -> bool:
         return bool(self.api_key)
 
-    def get_headers(self) -> Dict[str, str]:
+    def get_headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Token {self.api_key}"
         return headers
 
-    def get_experiments(self) -> List[Dict[str, Any]]:
+    def get_experiments(self) -> list[dict[str, Any]]:
         """List active experiments across environments."""
         if not HAS_HTTPX or not self.api_key:
             return []
@@ -52,7 +53,7 @@ class FlagsmithClient:
             logger.debug(f"Failed to fetch features from Flagsmith API: {e}")
         return []
 
-    def get_experiment_results(self, feature_id: int, environment_key: str) -> Optional[Dict[str, Any]]:
+    def get_experiment_results(self, feature_id: int, environment_key: str) -> dict[str, Any] | None:
         """Fetch Flagsmith's own computed experiment results for comparison."""
         if not HAS_HTTPX or not self.api_key:
             return None

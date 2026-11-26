@@ -4,7 +4,7 @@ Combines Bayesian Beta-Binomial and Frequentist z-test cross-validation.
 """
 
 from __future__ import annotations
-from typing import Dict, Any, Optional
+
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
 from second_opinion.stats.bayes import analyze_beta_binomial
@@ -14,7 +14,7 @@ from second_opinion.stats.freq import two_proportion_z_test
 def check_primary_effect(
     data: ExperimentData,
     primary_metric: str,
-    control_variant: Optional[str] = None,
+    control_variant: str | None = None,
     expected_loss_cap: float = 0.001,
 ) -> CheckResult:
     variants = [v for v in data.variants if v in data.arms]

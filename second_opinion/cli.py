@@ -10,37 +10,38 @@ Provides commands:
 """
 
 from __future__ import annotations
-import sys
-import os
-import argparse
-from typing import Optional, List, Dict, Any
 
-from second_opinion.config import load_config, SecondOpinionConfig, ExperimentConfig
-from second_opinion.sources import get_event_source, ExperimentData
+import argparse
+import os
+import sys
+from typing import Any
+
 from second_opinion.checks import (
-    check_sample_ratio,
-    check_primary_effect,
-    check_guardrails,
-    check_segments,
-    check_novelty_decay,
-    check_sequential_validity,
     check_event_quality,
+    check_guardrails,
+    check_novelty_decay,
+    check_primary_effect,
+    check_sample_ratio,
+    check_segments,
+    check_sequential_validity,
 )
-from second_opinion.verdict import evaluate_verdict, VerdictResult
+from second_opinion.config import ExperimentConfig, load_config
 from second_opinion.report import (
     format_cli_card,
+    format_html_report,
     format_json_report,
     format_markdown_report,
-    format_html_report,
 )
-from second_opinion.sim.scenarios import SCENARIO_CONFIGS
 from second_opinion.sim.generator import write_scenario_csv
+from second_opinion.sim.scenarios import SCENARIO_CONFIGS
+from second_opinion.sources import ExperimentData, get_event_source
+from second_opinion.verdict import VerdictResult, evaluate_verdict
 
 
 def run_analysis_for_experiment(
     data: ExperimentData,
     exp_cfg: ExperimentConfig,
-    guardrail_cfgs: List[Dict[str, Any]],
+    guardrail_cfgs: list[dict[str, Any]],
 ) -> VerdictResult:
     """Executes the seven checks on ExperimentData and evaluates the final verdict."""
     checks = []
@@ -204,8 +205,7 @@ def handle_analyze(args: argparse.Namespace) -> int:
         )
 
         verdict_res = run_analysis_for_experiment(data, exp_cfg, g_cfgs)
-        if verdict_res.exit_code > max_exit_code:
-            max_exit_code = verdict_res.exit_code
+        max_exit_code = max(max_exit_code, verdict_res.exit_code)
 
         output_format = args.format.lower()
         if output_format == "json":
@@ -273,7 +273,7 @@ experiments:
 def handle_inspect(args: argparse.Namespace) -> int:
     """Handle `so inspect`."""
     cfg = load_config(args.config)
-    print(f"\033[1mSecond Opinion Source Inspector\033[0m")
+    print("\033[1mSecond Opinion Source Inspector\033[0m")
     print(f"Configured Source: {cfg.source}")
     print(f"Flagsmith API:    {cfg.flagsmith.api_url}")
     print(f"Configured Experiments: {list(cfg.experiments.keys())}")
@@ -308,9 +308,10 @@ def handle_sim(args: argparse.Namespace) -> int:
 
 def handle_calibrate(args: argparse.Namespace) -> int:
     """Handle `so calibrate`: Monte Carlo false positive rate verification."""
-    from second_opinion.stats.sequential import compute_msprt_likelihood_ratio
-    from second_opinion.stats.bayes import analyze_beta_binomial
     import random
+
+    from second_opinion.stats.bayes import analyze_beta_binomial
+    from second_opinion.stats.sequential import compute_msprt_likelihood_ratio
 
     n_replicates = args.replicates
     looks = 20
@@ -365,11 +366,12 @@ def handle_calibrate(args: argparse.Namespace) -> int:
 
 def handle_branch_run(args: argparse.Namespace) -> int:
     """Handle `so branch-run` (WP15): Local branch A/B testing."""
-    import tempfile
     import csv
+    import tempfile
+
     from second_opinion.sim.proxy import BranchProxyRouter
 
-    print(f"\033[1mStarting Branch-Run A/B Router (WP15)...\033[0m")
+    print("\033[1mStarting Branch-Run A/B Router (WP15)...\033[0m")
     print(f"  Control Build (main):        {args.control_url}")
     print(f"  Treatment Build (branch):    {args.treatment_url}")
     print(f"  Replaying {args.requests} user requests...")
@@ -435,7 +437,7 @@ def handle_branch_run(args: argparse.Namespace) -> int:
         )
         verdict_res = run_analysis_for_experiment(data, exp_cfg, [{"event": "http_error", "tolerance": 0.10, "direction": "down"}])
         total_ids = sum(a.identity_count for a in data.arms.values())
-        print("")
+        print()
         print(format_cli_card(verdict_res, total_identities=total_ids))
         return verdict_res.exit_code
     finally:

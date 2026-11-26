@@ -4,17 +4,19 @@ Validates whether sufficient sample size has been collected under continuous mon
 """
 
 from __future__ import annotations
-from typing import Dict, Any, Optional
+
+from typing import Any
+
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
-from second_opinion.stats.sequential import check_sequential_stopping
 from second_opinion.stats.bayes import analyze_beta_binomial
+from second_opinion.stats.sequential import check_sequential_stopping
 
 
 def check_sequential_validity(
     data: ExperimentData,
     primary_metric: str,
-    control_variant: Optional[str] = None,
+    control_variant: str | None = None,
     alpha: float = 0.05,
     expected_loss_cap: float = 0.001,
 ) -> CheckResult:
@@ -39,7 +41,7 @@ def check_sequential_validity(
     ctrl_n = ctrl_arm.identity_count
     ctrl_conv = ctrl_arm.conversions.get(primary_metric, 0)
 
-    evidence: Dict[str, Any] = {}
+    evidence: dict[str, Any] = {}
     any_safe = False
     messages = []
 

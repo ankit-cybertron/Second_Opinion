@@ -2,11 +2,15 @@
 Event sources for Second Opinion.
 """
 
-from typing import Union
-from second_opinion.sources.base import BaseEventSource, ExperimentData, ArmMetrics, EventQualityStats
+from second_opinion.sources.base import (
+    ArmMetrics,
+    BaseEventSource,
+    EventQualityStats,
+    ExperimentData,
+)
+from second_opinion.sources.clickhouse import ClickHouseEventSource
 from second_opinion.sources.csv_source import CSVEventSource
 from second_opinion.sources.postgres import PostgresEventSource
-from second_opinion.sources.clickhouse import ClickHouseEventSource
 
 
 def get_event_source(uri: str) -> BaseEventSource:
@@ -27,12 +31,12 @@ def get_event_source(uri: str) -> BaseEventSource:
 
 
 __all__ = [
-    "BaseEventSource",
-    "ExperimentData",
     "ArmMetrics",
-    "EventQualityStats",
+    "BaseEventSource",
     "CSVEventSource",
-    "PostgresEventSource",
     "ClickHouseEventSource",
+    "EventQualityStats",
+    "ExperimentData",
+    "PostgresEventSource",
     "get_event_source",
 ]

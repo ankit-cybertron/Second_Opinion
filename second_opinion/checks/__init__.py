@@ -13,11 +13,11 @@ from second_opinion.checks.c7_event_quality import check_event_quality
 
 __all__ = [
     "CheckResult",
-    "check_sample_ratio",
-    "check_primary_effect",
-    "check_guardrails",
-    "check_segments",
-    "check_novelty_decay",
-    "check_sequential_validity",
     "check_event_quality",
+    "check_guardrails",
+    "check_novelty_decay",
+    "check_primary_effect",
+    "check_sample_ratio",
+    "check_segments",
+    "check_sequential_validity",
 ]

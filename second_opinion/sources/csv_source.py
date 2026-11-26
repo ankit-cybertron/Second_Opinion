@@ -5,19 +5,19 @@ processes exposures, quarantines, metric conversions, segments, and novelty wind
 """
 
 from __future__ import annotations
+
 import csv
 import hashlib
 import json
 from collections import defaultdict
-from typing import Dict, List, Optional, Set, Any, Tuple
 
 from second_opinion.sources.base import (
-    BaseEventSource,
-    RawEvent,
-    IdentitySummary,
     ArmMetrics,
+    BaseEventSource,
     EventQualityStats,
     ExperimentData,
+    IdentitySummary,
+    RawEvent,
 )
 
 
@@ -51,19 +51,19 @@ class CSVEventSource(BaseEventSource):
         environment_key: str,
         feature_name: str,
         primary_metric: str,
-        guardrail_metrics: Optional[List[str]] = None,
-        segment_keys: Optional[List[str]] = None,
+        guardrail_metrics: list[str] | None = None,
+        segment_keys: list[str] | None = None,
     ) -> ExperimentData:
         guardrails = guardrail_metrics or []
         tracked_metrics = set([primary_metric] + guardrails)
         segments = segment_keys or []
 
-        raw_events: List[RawEvent] = []
+        raw_events: list[RawEvent] = []
         hasher = hashlib.sha256()
 
-        seen_event_signatures: Set[Tuple[str, str, int, Optional[str]]] = set()
+        seen_event_signatures: set[tuple[str, str, int, str | None]] = set()
         duplicate_count = 0
-        all_event_names: Set[str] = set()
+        all_event_names: set[str] = set()
 
         with open(self.file_path, mode="r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
@@ -111,7 +111,7 @@ class CSVEventSource(BaseEventSource):
                     seen_event_signatures.add(sig)
 
                 # Hash row content
-                row_bytes = f"{env}|{event_name}|{f_name}|{ts}|{identifier}|{val}".encode("utf-8")
+                row_bytes = f"{env}|{event_name}|{f_name}|{ts}|{identifier}|{val}".encode()
                 hasher.update(row_bytes)
 
                 raw_events.append(
@@ -131,8 +131,8 @@ class CSVEventSource(BaseEventSource):
 
         # Separate exposures and metric conversions
         # An identity's exposures to this feature
-        identity_exposures: Dict[str, List[RawEvent]] = defaultdict(list)
-        metric_events_by_id: Dict[str, List[RawEvent]] = defaultdict(list)
+        identity_exposures: dict[str, list[RawEvent]] = defaultdict(list)
+        metric_events_by_id: dict[str, list[RawEvent]] = defaultdict(list)
 
         for ev in raw_events:
             if ev.event == "$flag_exposure" and ev.feature_name == feature_name:
@@ -141,9 +141,9 @@ class CSVEventSource(BaseEventSource):
                 metric_events_by_id[ev.identifier].append(ev)
 
         # Build Identity summaries
-        identities: Dict[str, IdentitySummary] = {}
-        quarantined_identities: Set[str] = set()
-        variants_seen: Set[str] = set()
+        identities: dict[str, IdentitySummary] = {}
+        quarantined_identities: set[str] = set()
+        variants_seen: set[str] = set()
 
         for ident, exposures in identity_exposures.items():
             # Sort by timestamp
@@ -198,7 +198,7 @@ class CSVEventSource(BaseEventSource):
         horizon_72h = 3 * day_ms
 
         # Initialize arm metrics
-        arms: Dict[str, ArmMetrics] = {}
+        arms: dict[str, ArmMetrics] = {}
         for v in variants_seen:
             arms[v] = ArmMetrics(variant=v)
 
@@ -238,8 +238,8 @@ class CSVEventSource(BaseEventSource):
             v = summary.first_variant
             first_ts = summary.first_exposure_ts
 
-            converted_metrics_for_id: Set[str] = set()
-            novelty_converted: Dict[str, Set[str]] = defaultdict(set)
+            converted_metrics_for_id: set[str] = set()
+            novelty_converted: dict[str, set[str]] = defaultdict(set)
 
             for ev in ev_list:
                 total_conversions += 1

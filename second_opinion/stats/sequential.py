@@ -5,9 +5,9 @@ Based on Johari, Pekelis & Walsh (2017).
 """
 
 from __future__ import annotations
+
 import math
 from dataclasses import dataclass
-from typing import Optional, List, Tuple
 
 
 @dataclass
@@ -26,7 +26,7 @@ def compute_msprt_likelihood_ratio(
     x_control: int,
     n_variant: int,
     x_variant: int,
-    tau_squared: Optional[float] = None,
+    tau_squared: float | None = None,
 ) -> float:
     """
     Computes the mixture sequential probability ratio Lambda_n for two proportions.
@@ -78,8 +78,8 @@ def check_sequential_stopping(
     expected_loss: float,
     loss_threshold: float = 0.001,  # 0.1 percentage point
     alpha: float = 0.05,
-    tau_squared: Optional[float] = None,
-    history_lambdas: Optional[List[float]] = None,
+    tau_squared: float | None = None,
+    history_lambdas: list[float] | None = None,
 ) -> SequentialResult:
     """
     Evaluates whether the experiment has collected enough evidence to safely stop.

@@ -3,8 +3,10 @@ Sample Ratio Mismatch (SRM) and Trait Balance tests.
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Any
+from typing import Any
+
 from second_opinion.stats.math_utils import chi2_sf
 
 
@@ -13,16 +15,16 @@ class SRMResult:
     statistic: float
     p_value: float
     degrees_of_freedom: int
-    observed: Dict[str, int]
-    expected: Dict[str, float]
+    observed: dict[str, int]
+    expected: dict[str, float]
     status: str  # "PASS", "WARNING", "BLOCKER", "SKIPPED"
     message: str
-    details: Dict[str, Any] = field(default_factory=dict)
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 def check_srm(
-    observed: Dict[str, int],
-    expected_split: Optional[Dict[str, float]] = None,
+    observed: dict[str, int],
+    expected_split: dict[str, float] | None = None,
     min_total_identities: int = 100,
 ) -> SRMResult:
     """
@@ -61,7 +63,7 @@ def check_srm(
             expected_split = {v: expected_split.get(v, 0.0) / split_sum for v in variants}
 
     chi2 = 0.0
-    expected_counts: Dict[str, float] = {}
+    expected_counts: dict[str, float] = {}
     for v in variants:
         exp_count = total_observed * expected_split[v]
         expected_counts[v] = exp_count
@@ -98,8 +100,8 @@ def check_srm(
 
 
 def check_contingency_independence(
-    table: List[List[int]],
-) -> Tuple[float, float, int]:
+    table: list[list[int]],
+) -> tuple[float, float, int]:
     """
     Chi-square test of independence for an R x C contingency table.
     Used for trait-mix balance across arms.

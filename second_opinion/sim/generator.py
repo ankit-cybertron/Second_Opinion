@@ -4,19 +4,20 @@ All generation is seeded and deterministic.
 """
 
 from __future__ import annotations
+
 import csv
 import json
 import random
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
-def generate_scenario_events(scenario_name: str, seed: int = 42) -> List[Dict[str, str]]:
+def generate_scenario_events(scenario_name: str, seed: int = 42) -> list[dict[str, str]]:
     """
     Generates synthetic event rows for a given scenario.
     Returns list of dicts matching Flagsmith's PostgreSQL events table columns.
     """
     rng = random.Random(seed)
-    events: List[Dict[str, str]] = []
+    events: list[dict[str, str]] = []
 
     # Base timestamp (say 4 days ago)
     base_ts = 1716940800000  # May 29, 2024 00:00:00 UTC in ms
@@ -30,13 +31,13 @@ def generate_scenario_events(scenario_name: str, seed: int = 42) -> List[Dict[st
 
     def make_event(
         event: str,
-        f_name: Optional[str],
+        f_name: str | None,
         ts: int,
         ident: str,
-        val: Optional[str] = None,
-        traits: Optional[Dict[str, Any]] = None,
-        meta: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, str]:
+        val: str | None = None,
+        traits: dict[str, Any] | None = None,
+        meta: dict[str, Any] | None = None,
+    ) -> dict[str, str]:
         return {
             "environment_key": env,
             "event": event,

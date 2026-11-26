@@ -4,19 +4,21 @@ Analyzes subgroup treatment effects and validates covariate trait balance across
 """
 
 from __future__ import annotations
-from typing import Dict, List, Any, Optional
+
+from typing import Any
+
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
-from second_opinion.stats.srm import check_contingency_independence
 from second_opinion.stats.bayes import analyze_beta_binomial
-from second_opinion.stats.freq import two_proportion_z_test, benjamini_hochberg
+from second_opinion.stats.freq import benjamini_hochberg, two_proportion_z_test
+from second_opinion.stats.srm import check_contingency_independence
 
 
 def check_segments(
     data: ExperimentData,
     primary_metric: str,
-    segment_keys: List[str],
-    control_variant: Optional[str] = None,
+    segment_keys: list[str],
+    control_variant: str | None = None,
     min_segment_identities: int = 200,
 ) -> CheckResult:
     if not segment_keys:
@@ -46,7 +48,7 @@ def check_segments(
             evidence={},
         )
 
-    evidence: Dict[str, Any] = {"trait_balance": {}, "subgroups": {}}
+    evidence: dict[str, Any] = {"trait_balance": {}, "subgroups": {}}
     mix_blockers = []
     harm_vetoes = []
     warnings = []

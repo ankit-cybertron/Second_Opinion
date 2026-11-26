@@ -56,18 +56,18 @@ Second Opinion:   DON'T SHIP (Exit 20)
 ---
 
 ### Scene 4: Silent Instrumentation Bugs (1:30 – 2:00)
-**Visual**: Switch to browser showing interactive HTML report for `dirty-events.html`. Zoom into Check C7 (Event Data Quality).
+**Visual**: Switch to browser showing interactive HTML report for `dirty-events.html`. Zoom into Check C7 (Event Data Quality) and the yellow HOLD verdict badge.
 > **Voiceover**:  
 > *"What about data hygiene? In Flagsmith, if telemetry emits an event named `Signup_Completed` with capital letters while your metric is configured as lowercase `signup_completed`, Flagsmith silently drops those events.*  
-> *Second Opinion's C7 event quality linter uses Levenshtein distance matching, orphan conversion detection, and quarantine tracking to expose instrumentation bugs before bad data corrupts your decisions."*
+> *Second Opinion's C7 event quality linter uses Levenshtein distance matching, orphan conversion detection, and quarantine tracking to expose instrumentation bugs. When data is corrupted or dropped, Second Opinion halts the rollout with a HOLD verdict until telemetry is fixed."*
 
 ---
 
 ### Scene 5: Deploy Gate & Calibration Proof (2:00 – 2:30)
-**Visual**: GitHub Actions pull request page showing `Experiment Deploy Gate` failed with Exit Code 20, blocking the merge. Show terminal running `so calibrate --replicates 200`.
+**Visual**: GitHub Actions pull request page showing `Experiment Deploy Gate` blocking the merge. Show terminal running `so calibrate --replicates 2000`.
 > **Voiceover**:  
 > *"Second Opinion is engineered as a CI/CD deploy gate. It returns exit code 0 for SHIP, 10 for HOLD, and 20 for DON'T SHIP.*  
-> *In our offline calibration lab, we simulated 200 true A/A experiments with daily peeking. Without sequential control, false alarm rates surged past 22%. Second Opinion's always-valid mSPRT sequential test kept false positives bounded below 5%."*
+> *In our offline calibration lab, we simulated 2,000 true A/A experiments. With daily peeking, naive decision rules caused false alarms in 20.1% of experiments. Second Opinion's always-valid mSPRT sequential test kept false positives strictly controlled at 1.7%."*
 
 ---
 

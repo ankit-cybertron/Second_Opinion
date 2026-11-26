@@ -4,12 +4,14 @@ Renders a self-contained, interactive-looking HTML report with inline SVG charts
 """
 
 from __future__ import annotations
+
 import html
-from typing import Dict, Any, List
+from typing import Any
+
 from second_opinion.verdict import VerdictResult, VerdictStatus
 
 
-def generate_svg_segment_chart(evidence_c4: Dict[str, Any]) -> str:
+def generate_svg_segment_chart(evidence_c4: dict[str, Any]) -> str:
     """Generates an inline SVG forest plot / interval chart for segment lifts."""
     subgroups = evidence_c4.get("subgroups", {})
     if not subgroups:

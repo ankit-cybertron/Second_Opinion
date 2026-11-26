@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-11-26 14:08:57 UTC",
+  "replicates": 2000,
+  "parameters": {
+    "p_baseline": 0.08,
+    "n_per_look": 500,
+    "naive_looks": 14,
+    "msprt_looks": 20,
+    "full_engine_sample_size": 5000
+  },
+  "measurements": {
+    "naive_peeking_false_win_rate": 0.2015,
+    "naive_peeking_false_win_percent": 20.15,
+    "msprt_always_valid_false_alarm_rate": 0.017,
+    "msprt_always_valid_false_alarm_percent": 1.7,
+    "full_engine_false_ship_rate": 0.0015,
+    "full_engine_false_ship_percent": 0.15
+  },
+  "target_guarantees": {
+    "msprt_target": "<= 5.0%",
+    "full_engine_target": "<= 5.0%"
+  },
+  "status": "PASSED"
+}

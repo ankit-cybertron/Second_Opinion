@@ -4,7 +4,9 @@ Validates that secondary guardrails (e.g. error rate, refunds, latency) did not 
 """
 
 from __future__ import annotations
-from typing import Dict, List, Any, Optional
+
+from typing import Any
+
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
 from second_opinion.stats.bayes import prob_guardrail_exceeds_tolerance
@@ -12,8 +14,8 @@ from second_opinion.stats.bayes import prob_guardrail_exceeds_tolerance
 
 def check_guardrails(
     data: ExperimentData,
-    guardrail_configs: List[Dict[str, Any]],
-    control_variant: Optional[str] = None,
+    guardrail_configs: list[dict[str, Any]],
+    control_variant: str | None = None,
 ) -> CheckResult:
     if not guardrail_configs:
         return CheckResult(
@@ -45,7 +47,7 @@ def check_guardrails(
     ctrl_arm = data.arms[ctrl_v]
     ctrl_n = ctrl_arm.identity_count
 
-    evidence: Dict[str, Any] = {}
+    evidence: dict[str, Any] = {}
     vetoes = []
     warnings = []
 

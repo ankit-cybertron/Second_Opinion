@@ -267,15 +267,15 @@
         <div>
           <div class="card-title">
             <span>dirty-events</span>
-            <span class="badge badge-red">DON'T SHIP (20)</span>
+            <span class="badge badge-yellow">HOLD (10)</span>
           </div>
           <div class="card-desc">
-            Instrumentation defects: 15% of conversions were sent as 'Signup_Completed' instead of 'signup_completed'. The schema linter flags silent event dropping.
+            Instrumentation defects: 15% of conversions were sent as 'Signup_Completed' instead of 'signup_completed'. The schema linter halts rollout with a HOLD due to untrustworthy data.
           </div>
           <div class="comp-strip">
             <div class="comp-row"><span style="color:var(--muted)">Flagsmith:</span> <strong style="color:var(--muted)">Events Ignored</strong></div>
-            <div class="comp-row"><span style="color:var(--muted)">Second Opinion:</span> <strong style="color:var(--red)">BLOCKER (Exit 20)</strong></div>
-            <div class="comp-row"><span style="color:var(--muted)">Failing Check:</span> <strong style="color:var(--red)">C7 (Event Quality)</strong></div>
+            <div class="comp-row"><span style="color:var(--muted)">Second Opinion:</span> <strong style="color:var(--yellow)">HOLD (Exit 10)</strong></div>
+            <div class="comp-row"><span style="color:var(--muted)">Failing Check:</span> <strong style="color:var(--yellow)">C7 (Event Quality)</strong></div>
           </div>
         </div>
         <div>

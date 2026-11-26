@@ -3,13 +3,14 @@ Unit tests for the seven individual checks (C1 to C7).
 """
 
 import unittest
-from second_opinion.sources.base import ExperimentData, ArmMetrics, EventQualityStats
+
 from second_opinion.checks import (
-    check_sample_ratio,
-    check_primary_effect,
-    check_guardrails,
     check_event_quality,
+    check_guardrails,
+    check_primary_effect,
+    check_sample_ratio,
 )
+from second_opinion.sources.base import ArmMetrics, EventQualityStats, ExperimentData
 
 
 class TestChecks(unittest.TestCase):

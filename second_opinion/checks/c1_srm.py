@@ -4,7 +4,7 @@ Validates that traffic was split according to configured weights.
 """
 
 from __future__ import annotations
-from typing import Dict, Optional, Any
+
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
 from second_opinion.stats.srm import check_srm
@@ -12,7 +12,7 @@ from second_opinion.stats.srm import check_srm
 
 def check_sample_ratio(
     data: ExperimentData,
-    expected_split: Optional[Dict[str, float]] = None,
+    expected_split: dict[str, float] | None = None,
 ) -> CheckResult:
     observed_counts = {v: data.arms[v].identity_count for v in data.variants if v in data.arms}
 

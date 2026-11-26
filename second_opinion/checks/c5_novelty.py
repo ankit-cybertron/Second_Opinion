@@ -4,7 +4,9 @@ Compares conversion lift in the first 24h vs days 2-3 among users observed >= 72
 """
 
 from __future__ import annotations
-from typing import Dict, Any, Optional
+
+from typing import Any
+
 from second_opinion.checks.base import CheckResult
 from second_opinion.sources.base import ExperimentData
 from second_opinion.stats.bayes import analyze_beta_binomial
@@ -13,7 +15,7 @@ from second_opinion.stats.bayes import analyze_beta_binomial
 def check_novelty_decay(
     data: ExperimentData,
     primary_metric: str,
-    control_variant: Optional[str] = None,
+    control_variant: str | None = None,
 ) -> CheckResult:
     variants = [v for v in data.variants if v in data.arms]
     ctrl_v = control_variant
@@ -47,7 +49,7 @@ def check_novelty_decay(
             evidence={"ctrl_n_late": ctrl_n_late},
         )
 
-    evidence: Dict[str, Any] = {}
+    evidence: dict[str, Any] = {}
     vetoes = []
     warnings = []
 

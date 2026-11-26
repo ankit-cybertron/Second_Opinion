@@ -81,8 +81,8 @@ scenarios:
     expected_split:
       control: 0.5
       treatment: 0.5
-    expected_verdict: "DON'T SHIP"
-    expected_exit_code: 20
+    expected_verdict: "HOLD"
+    expected_exit_code: 10
     failing_check: "C7"
 
   peeking-aa:

@@ -4,7 +4,7 @@ Formats terminal outputs, PR comments, and GitHub Actions step summaries.
 """
 
 from __future__ import annotations
-from typing import Dict, Any
+
 from second_opinion.verdict import VerdictResult, VerdictStatus
 
 
