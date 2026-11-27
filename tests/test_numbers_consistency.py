@@ -1,16 +1,22 @@
 """
 Test ensuring that all numbers in README.md, docs/index.html, and docs/demo_video_script.md
-match the single source of truth in docs/numbers.json (Item 2).
+match the single source of truth in docs/numbers.json, and verifying CLI output matches live_results.json.
 """
 
 import json
+import re
+import subprocess
+import sys
 import unittest
+
 
 class TestNumbersAgreement(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with open("docs/numbers.json", "r", encoding="utf-8") as f:
             cls.numbers = json.load(f)
+        with open("docs/live_results.json", "r", encoding="utf-8") as f:
+            cls.live_results = json.load(f)
         with open("README.md", "r", encoding="utf-8") as f:
             cls.readme = f.read()
         with open("docs/demo_video_script.md", "r", encoding="utf-8") as f:
@@ -46,5 +52,26 @@ class TestNumbersAgreement(unittest.TestCase):
         self.assertIn(f"+{hw['live_lift_percent']:.1f}%", self.readme)
         self.assertIn("16k users", self.readme)
 
+    def test_cli_flagsmith_output_matches_live_results(self):
+        """Runs the CLI and verifies that the printed Flagsmith line matches live_results.json."""
+        for sc in ["honest-win", "hidden-harm", "guardrail"]:
+            res = subprocess.run(
+                [sys.executable, "-m", "second_opinion.cli", "analyze", "--demo", sc],
+                capture_output=True,
+                text=True,
+            )
+            clean_out = re.sub(r"\x1b\[[0-9;]*m", "", res.stdout)
+            flagsmith_line = next((line for line in clean_out.splitlines() if line.startswith("Flagsmith:")), None)
+            self.assertIsNotNone(flagsmith_line, f"Flagsmith comparison line not found for {sc}")
+
+            live_sc = self.live_results[sc]["live_flagsmith"]
+            expected_cwin = f"{live_sc['chance_to_win'] * 100:.1f}% chance to win"
+            expected_lift = f"{live_sc['lift_percent']:+.1f}% lift"
+
+            self.assertIn(expected_cwin, flagsmith_line, f"Chance to win mismatch for {sc}")
+            self.assertIn(expected_lift, flagsmith_line, f"Lift mismatch for {sc}")
+
+
 if __name__ == "__main__":
     unittest.main()
+

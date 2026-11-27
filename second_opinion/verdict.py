@@ -215,8 +215,32 @@ def _extract_flagsmith_comparison(data: ExperimentData, checks: list[CheckResult
         return {}
 
     ev = c2.evidence[first_trt]
-    rel_lift = ev.get("relative_lift", 0.0)
-    chance_win = ev.get("chance_to_win", 0.0)
+    ctrl_v = ev.get("control_variant", "control")
+
+    from second_opinion.stats.flagsmith_replica import (
+        FlagsmithVariantStats,
+        flagsmith_compare_to_control,
+    )
+
+    ctrl_arm = data.arms.get(ctrl_v) or data.arms.get("control")
+    trt_arm = data.arms.get(first_trt)
+
+    ctrl_n = ev.get("control_n", ctrl_arm.identity_count if ctrl_arm else 0)
+    ctrl_conv = ev.get("control_conversions", 0)
+    trt_n = ev.get("treatment_n", trt_arm.identity_count if trt_arm else 0)
+    trt_conv = ev.get("treatment_conversions", 0)
+
+    # Exact delta-method replica matching live Flagsmith results API
+    ctrl_stats = FlagsmithVariantStats(n=ctrl_n, sum=float(ctrl_conv), sum_squares=float(ctrl_conv))
+    trt_stats = FlagsmithVariantStats(n=trt_n, sum=float(trt_conv), sum_squares=float(trt_conv))
+    replica_inf = flagsmith_compare_to_control(ctrl_stats, trt_stats)
+
+    if replica_inf is not None:
+        rel_lift = replica_inf.lift
+        chance_win = replica_inf.chance_to_win
+    else:
+        rel_lift = ev.get("relative_lift", 0.0)
+        chance_win = ev.get("chance_to_win", 0.0)
 
     dashboard_status = "Winning" if chance_win >= 0.95 else ("Losing" if chance_win <= 0.05 else "Inconclusive")
 

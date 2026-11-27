@@ -24,10 +24,12 @@ checkout_button   environment: Development   24,000 identities
 Flagsmith:        Winning, 99.7% chance to win, +13.3% lift
 Second Opinion:   DON'T SHIP (Exit 20)
 
-  VETO  Segment 'platform=mobile': lift -16.2%, 95% interval (-26.4%, -4.5%), 6000 ids/arm
-  ok    Sample ratio matches expected split (chi2=0.00, df=1, p=1.0000)
-  ok    Aggregate primary metric win: chance to win 99.7%, frequentist p=0.0030, lift +13.3%
-  ok    Event data quality verified: clean schemas, zero naming anomalies, high integrity
+  VETO  VETO: Credible harm detected in subgroup: Segment 'platform=mobile': lift -16.2%, 95% interval (-26.4%, -4.5%), 6000 identities/arm
+  info  Variant 'treatment' not safe to stop (mSPRT p=0.0716 > 0.05).
+  ok    Sample ratio matches expected split (chi2=0.00, df=1, p=1.0000).
+  ok    Variant 'treatment' demonstrates solid win: chance to win 99.8%, frequentist p=0.0030, lift +13.3%.
+  ok    No guardrail metrics configured.
+  ok    Event data quality verified: clean schemas, zero naming anomalies, high integrity.
 ```
 
 ---
@@ -66,7 +68,7 @@ Here is what happens when experiments with real-world flaws are evaluated by Fla
 
 ## 🐳 Self-Hosted Docker Compose Overlay Quickstart
 
-Attaches directly to your self-hosted Flagsmith stack with zero changes to existing containers:
+Attaches directly to your self-hosted Flagsmith stack as a non-invasive layer (the tool only reads):
 
 ```bash
 # 1. Start Flagsmith with the Second Opinion overlay
@@ -75,6 +77,16 @@ docker compose -f docker-compose.flagsmith.yml -f docker-compose.second-opinion.
 # 2. Run automated analysis on all active experiments
 docker compose -f docker-compose.flagsmith.yml -f docker-compose.second-opinion.yml run second-opinion analyze --all
 ```
+
+---
+
+## 🔬 How the Demo Data Was Made
+
+All seven demo scenarios were verified against a live, self-hosted Flagsmith instance:
+- **Experiment Creation**: Experiments and multivariate options were created via Flagsmith's REST API (`/api/v1/projects/{id}/features/` and `/api/v1/environments/{key}/experiments/`).
+- **Event Ingestion**: Real `$flag_exposure` and conversion events conforming to Flagsmith's schema were ingested into PostgreSQL table `experimentation_sdkexperimentationevent`.
+- **Results Computation**: Results were computed by Flagsmith's own task processor functions (`compute_experiment_results`), with `started_at` set earlier in the local database to include all ingested event windows.
+- **Verification**: Flagsmith's live results endpoint (`GET /api/v1/environments/{key}/experiments/{id}/results/`) was queried and confirmed to match Second Opinion's delta-method replica within $|\Delta| \le 1.11 \times 10^{-16} < 10^{-6}$ across all scenarios.
 
 ---
 

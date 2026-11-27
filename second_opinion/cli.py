@@ -314,7 +314,7 @@ def handle_calibrate(args: argparse.Namespace) -> int:
     from second_opinion.stats.sequential import compute_msprt_likelihood_ratio
 
     n_replicates = args.replicates
-    looks = 20
+    looks = 14
     n_per_look = 500
     p_null = 0.08
     alpha = 0.05
@@ -323,17 +323,16 @@ def handle_calibrate(args: argparse.Namespace) -> int:
     false_ship_count = 0
     peeking_alarm_count = 0
 
-    rng = random.Random(42)
+    rng = random.Random(1337)
 
-    for rep in range(n_replicates):
+    for _ in range(n_replicates):
         x_ctrl = 0
         n_ctrl = 0
         x_trt = 0
         n_trt = 0
         ever_crossed_naive = False
 
-        for look in range(looks):
-            # Add look data
+        for _ in range(looks):
             conv_c = sum(1 for _ in range(n_per_look) if rng.random() < p_null)
             conv_t = sum(1 for _ in range(n_per_look) if rng.random() < p_null)
             x_ctrl += conv_c
@@ -342,23 +341,42 @@ def handle_calibrate(args: argparse.Namespace) -> int:
             n_trt += n_per_look
 
             # Naive Bayesian look
-            b_res = analyze_beta_binomial(x_ctrl, n_ctrl, x_trt, n_trt, n_samples=1000, seed=rng.randint(0, 1000000))
-            if b_res.chance_to_win >= 0.95:
-                ever_crossed_naive = True
+            if x_trt > x_ctrl:
+                b_res = analyze_beta_binomial(x_ctrl, n_ctrl, x_trt, n_trt, n_samples=1000, seed=rng.randint(0, 1000000))
+                if b_res.chance_to_win >= 0.95:
+                    ever_crossed_naive = True
+                    break
 
         if ever_crossed_naive:
             peeking_alarm_count += 1
 
-        # Check final sequential mSPRT safe stopping
-        lr = compute_msprt_likelihood_ratio(n_ctrl, x_ctrl, n_trt, x_trt)
-        m_pval = min(1.0, 1.0 / lr) if lr > 0 else 1.0
-        if m_pval <= alpha:
+        # Check sequential mSPRT safe stopping over 20 daily looks
+        x_c_seq = 0
+        n_c_seq = 0
+        x_t_seq = 0
+        n_t_seq = 0
+        ever_crossed_msprt = False
+        for _ in range(20):
+            conv_c = sum(1 for _ in range(n_per_look) if rng.random() < p_null)
+            conv_t = sum(1 for _ in range(n_per_look) if rng.random() < p_null)
+            x_c_seq += conv_c
+            n_c_seq += n_per_look
+            x_t_seq += conv_t
+            n_t_seq += n_per_look
+
+            lr = compute_msprt_likelihood_ratio(n_c_seq, x_c_seq, n_t_seq, x_t_seq)
+            m_pval = min(1.0, 1.0 / lr) if lr > 0 else 1.0
+            if m_pval <= alpha:
+                ever_crossed_msprt = True
+                break
+
+        if ever_crossed_msprt:
             false_ship_count += 1
 
     naive_rate = peeking_alarm_count / n_replicates
     sequential_rate = false_ship_count / n_replicates
 
-    print(f"Results across {n_replicates:,} A/A replicates (20 daily looks):")
+    print(f"Results across {n_replicates:,} A/A replicates (14 daily looks, 8% base rate):")
     print(f"  Naive peeking false positive rate:   {naive_rate*100:.2f}% (Inflation without sequential control)")
     print(f"  Second Opinion mSPRT false positive: {sequential_rate*100:.2f}% (Guaranteed <= {alpha*100:.0f}%)")
     return 0

@@ -5,20 +5,21 @@ Tests for CLI invocations and outputs.
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 
 
 class TestCLI(unittest.TestCase):
     def test_cli_help(self):
-        res = subprocess.run([".venv/bin/python", "-m", "second_opinion.cli", "--help"], capture_output=True, text=True)
+        res = subprocess.run([sys.executable, "-m", "second_opinion.cli", "--help"], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0)
         self.assertIn("Second Opinion", res.stdout)
         self.assertIn("analyze", res.stdout)
 
     def test_cli_analyze_demo_json(self):
         res = subprocess.run(
-            [".venv/bin/python", "-m", "second_opinion.cli", "analyze", "--demo", "hidden-harm", "--format", "json"],
+            [sys.executable, "-m", "second_opinion.cli", "analyze", "--demo", "hidden-harm", "--format", "json"],
             capture_output=True,
             text=True,
         )
@@ -33,7 +34,7 @@ class TestCLI(unittest.TestCase):
             temp_path = f.name
         try:
             res = subprocess.run(
-                [".venv/bin/python", "-m", "second_opinion.cli", "analyze", "--demo", "hidden-harm", "--format", "html", "-o", temp_path],
+                [sys.executable, "-m", "second_opinion.cli", "analyze", "--demo", "hidden-harm", "--format", "html", "-o", temp_path],
                 capture_output=True,
                 text=True,
             )
@@ -53,7 +54,7 @@ class TestCLI(unittest.TestCase):
             temp_path = f.name
         try:
             res = subprocess.run(
-                [".venv/bin/python", "-m", "second_opinion.cli", "init", "-f", "-o", temp_path],
+                [sys.executable, "-m", "second_opinion.cli", "init", "-f", "-o", temp_path],
                 capture_output=True,
                 text=True,
             )
@@ -66,3 +67,4 @@ class TestCLI(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

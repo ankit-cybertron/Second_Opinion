@@ -11,7 +11,7 @@ All experiment screens correspond to live experiments running in the local self-
 | Field | Detail |
 |---|---|
 | **Scenario** | `hidden-harm` (`so_demo_hidden_harm`) |
-| **URL / Tool** | `http://localhost:8000/project/1/environment/JeNjFKXBinDb2FMx6vL8f6/experiments/4/` |
+| **URL / Tool** | `http://localhost:8000/project/1/environment/<ENV_KEY>/experiments/4/` |
 | **Page View** | Flagsmith Experiment Results Dashboard |
 | **What Must Be Visible** | 1. Experiment Header: `so_demo_hidden_harm` (Feature: `feature_hidden_harm`)<br>2. Status badge: `Running` / `Active`<br>3. Primary Metric: `purchase`<br>4. Result banner: **Winning (+13.3% lift, 99.7% chance to win)**<br>5. Summary Table: `control` (12,000 users, 969 conversions), `treatment` (12,000 users, 1,098 conversions). |
 | **Narrative Purpose** | Establishes the false security of dashboard-only decision making ("99.7% win, ship it!"). |
@@ -26,7 +26,7 @@ All experiment screens correspond to live experiments running in the local self-
 | **URL / Tool** | Slide / Visual Diagram or Architecture section in `docs/index.html` |
 | **Page View** | Architectural diagram showing PostgreSQL `experimentation_sdkexperimentationevent` stream feeding Second Opinion |
 | **What Must Be Visible** | 1. Flagsmith Server & SDK Event Ingestion Layer<br>2. Shared PostgreSQL Event Database (`experimentation_sdkexperimentationevent`)<br>3. Second Opinion Read-Only Trust Layer non-invasively evaluating the 7 checks<br>4. CI/CD Gate outputting `SHIP` (0), `HOLD` (10), `DON'T SHIP` (20). |
-| **Narrative Purpose** | Explains why Second Opinion requires zero SDK modifications and works out-of-the-box. |
+| **Narrative Purpose** | Explains why the tool only reads and works out-of-the-box. |
 
 ---
 
