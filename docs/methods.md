@@ -35,7 +35,7 @@ Where:
 
 ### C2: Primary Effect & Expected Loss
 
-Flagsmith calculates a Bayesian Beta-Binomial posterior. Second Opinion independently recomputes this posterior and complements it with frequentist score tests and expected loss metrics.
+Flagsmith evaluates experiment results using the Delta Method normal approximation for relative lift. Second Opinion provides an independent, robust estimator via conjugate Bayesian Beta-Binomial updating, complemented by frequentist score tests and expected loss metrics.
 
 #### Prior and Posterior
 Under an uninformative conjugate prior $\text{Beta}(\alpha_0, \beta_0)$ with $\alpha_0 = 1, \beta_0 = 1$:

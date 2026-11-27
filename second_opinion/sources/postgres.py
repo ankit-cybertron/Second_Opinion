@@ -26,7 +26,7 @@ except ImportError:
 class PostgresEventSource(BaseEventSource):
     """Reads events from PostgreSQL database."""
 
-    def __init__(self, connection_string: str, table_name: str = "events"):
+    def __init__(self, connection_string: str, table_name: str = "experimentation_sdkexperimentationevent"):
         self.connection_string = connection_string
         self.table_name = table_name
 

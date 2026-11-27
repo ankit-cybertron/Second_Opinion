@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-26 14:08:57 UTC",
+  "timestamp": "2026-11-27 05:44:08 UTC",
   "replicates": 2000,
   "parameters": {
     "p_baseline": 0.08,
@@ -14,11 +14,34 @@
     "msprt_always_valid_false_alarm_rate": 0.017,
     "msprt_always_valid_false_alarm_percent": 1.7,
     "full_engine_false_ship_rate": 0.0015,
-    "full_engine_false_ship_percent": 0.15
+    "full_engine_false_ship_percent": 0.15,
+    "power_detection": {
+      "8% -> 10% (8k/arm)": {
+        "n_per_arm": 8000,
+        "control_rate": 0.08,
+        "treatment_rate": 0.1,
+        "seeds": 200,
+        "ships": 182,
+        "detection_rate": 0.91,
+        "detection_percent": 91.0,
+        "elapsed_seconds": 2.98
+      },
+      "8% -> 11% (5k/arm)": {
+        "n_per_arm": 5000,
+        "control_rate": 0.08,
+        "treatment_rate": 0.11,
+        "seeds": 200,
+        "ships": 198,
+        "detection_rate": 0.99,
+        "detection_percent": 99.0,
+        "elapsed_seconds": 2.64
+      }
+    }
   },
   "target_guarantees": {
     "msprt_target": "<= 5.0%",
-    "full_engine_target": "<= 5.0%"
+    "full_engine_target": "<= 5.0%",
+    "power_8k_target": ">= 80.0%"
   },
   "status": "PASSED"
 }

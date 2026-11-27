@@ -13,6 +13,7 @@ def check_event_quality(
     data: ExperimentData,
     unmatched_threshold: float = 0.05,
     discrepancy_threshold: float = 0.01,
+    primary_metric: str = "conversion",
 ) -> CheckResult:
     stats = data.quality_stats
     total_events = stats.total_events
@@ -76,6 +77,42 @@ def check_event_quality(
                     blockers.append(
                         f"Exposure reconciliation discrepancy for variant '{v}': Flagsmith reports {reported_count}, event table has {actual_count} ({diff_pct*100:.1f}% diff > 1%)."
                     )
+
+    # 6. Statistical reconciliation against Flagsmith results API
+    if data.flagsmith_reported_results:
+        from second_opinion.stats.flagsmith_replica import (
+            FlagsmithVariantStats,
+            flagsmith_compare_to_control,
+        )
+
+        ctrl_arm = data.arms.get("control")
+        if ctrl_arm:
+            ctrl_stats = FlagsmithVariantStats(
+                n=ctrl_arm.identity_count,
+                sum=float(ctrl_arm.conversions.get(primary_metric, 0)),
+                sum_squares=float(ctrl_arm.conversions.get(primary_metric, 0)),
+            )
+            for v, arm in data.arms.items():
+                if v == "control":
+                    continue
+                treat_stats = FlagsmithVariantStats(
+                    n=arm.identity_count,
+                    sum=float(arm.conversions.get(primary_metric, 0)),
+                    sum_squares=float(arm.conversions.get(primary_metric, 0)),
+                )
+                replica_inf = flagsmith_compare_to_control(ctrl_stats, treat_stats)
+                reported_v = data.flagsmith_reported_results.get(v)
+                if replica_inf and reported_v:
+                    rep_lift = reported_v.get("lift")
+                    rep_ctw = reported_v.get("chance_to_win")
+                    if rep_lift is not None and abs(replica_inf.lift - rep_lift) > 1e-6:
+                        blockers.append(
+                            f"Flagsmith replica lift discrepancy for '{v}': replica={replica_inf.lift:.6f}, reported={rep_lift:.6f}"
+                        )
+                    if rep_ctw is not None and abs(replica_inf.chance_to_win - rep_ctw) > 1e-6:
+                        blockers.append(
+                            f"Flagsmith replica chance_to_win discrepancy for '{v}': replica={replica_inf.chance_to_win:.6f}, reported={rep_ctw:.6f}"
+                        )
 
     evidence = {
         "total_events": total_events,

@@ -6,6 +6,7 @@ with automatic fallback to / acceleration from scipy/numpy if available.
 from __future__ import annotations
 
 import math
+import os
 import statistics
 
 try:
@@ -16,6 +17,11 @@ except ImportError:
     np = None  # type: ignore
     sp_stats = None  # type: ignore
     HAS_SCIPY = False
+
+
+def is_pure_python_forced() -> bool:
+    """Returns True if SO_PURE_PYTHON environment variable is set."""
+    return os.environ.get("SO_PURE_PYTHON", "").lower() in ("1", "true", "yes")
 
 
 def normal_cdf(x: float) -> float:
@@ -95,10 +101,24 @@ def chi2_sf(x: float, df: int) -> float:
     """Survival function (p-value, 1 - CDF) for Chi-Square distribution with df degrees of freedom."""
     if x <= 0.0:
         return 1.0
-    if HAS_SCIPY:
+    if HAS_SCIPY and not is_pure_python_forced():
         return float(sp_stats.chi2.sf(x, df))
-    # Chi2 CDF with k degrees of freedom is P(k/2, x/2)
-    # Survival function is 1 - CDF
+
+    # Exact survival recurrence for integer degrees of freedom
+    if isinstance(df, int) or df.is_integer():
+        d_int = int(df)
+        y = x / 2.0
+        if d_int % 2:
+            a = 0.5
+            survival = math.erfc(math.sqrt(y))
+        else:
+            a = 1.0
+            survival = math.exp(-y)
+        while a + 1.0 <= d_int / 2.0:
+            survival += math.exp(a * math.log(y) - y - math.lgamma(a + 1.0))
+            a += 1.0
+        return max(0.0, min(1.0, survival))
+
     cdf = gammainc(df / 2.0, x / 2.0)
     return max(0.0, min(1.0, 1.0 - cdf))
 
@@ -149,17 +169,38 @@ def betainc(a: float, b: float, x: float) -> float:
         return 0.0
     if x >= 1.0:
         return 1.0
-    if HAS_SCIPY:
+    if HAS_SCIPY and not is_pure_python_forced():
         return float(sp_stats.beta.cdf(x, a, b))
 
     ln_beta = math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
-    front = math.exp(a * math.log(x) + b * math.log(1.0 - x) - ln_beta) / a
-
-    # Use symmetry relation for faster/stable convergence
+    # Use symmetry relation for faster/stable continued fraction convergence
     if x < (a + 1.0) / (a + b + 2.0):
+        front = math.exp(a * math.log(x) + b * math.log(1.0 - x) - ln_beta) / a
         return min(1.0, max(0.0, front * _betainc_cf(a, b, x)))
     else:
-        return min(1.0, max(0.0, 1.0 - (math.exp(b * math.log(1.0 - x) + a * math.log(x) - ln_beta) / b) * _betainc_cf(b, a, 1.0 - x)))
+        front = math.exp(b * math.log(1.0 - x) + a * math.log(x) - ln_beta) / b
+        return min(1.0, max(0.0, 1.0 - front * _betainc_cf(b, a, 1.0 - x)))
+
+
+def student_t_two_tailed_p(t: float, df: float) -> float:
+    """
+    Two-tailed p-value P(|T| >= |t|) for Student's t distribution with df degrees of freedom.
+    Computed exactly via the regularized incomplete beta function I_{df/(df+t^2)}(df/2, 1/2).
+    """
+    if df <= 0.0:
+        raise ValueError("df must be positive")
+    if t == 0.0:
+        return 1.0
+    x = df / (df + t * t)
+    return min(1.0, max(0.0, betainc(df / 2.0, 0.5, x)))
+
+
+def student_t_sf(t: float, df: float) -> float:
+    """
+    Survival function (one-tailed upper probability P(T >= t)) for Student's t distribution.
+    """
+    two_tail = student_t_two_tailed_p(t, df)
+    return 0.5 * two_tail if t >= 0 else 1.0 - 0.5 * two_tail
 
 
 def wilson_score_interval(successes: int, total: int, alpha: float = 0.05) -> tuple[float, float]:

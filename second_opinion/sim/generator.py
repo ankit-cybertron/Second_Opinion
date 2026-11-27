@@ -52,9 +52,9 @@ def generate_scenario_events(scenario_name: str, seed: int = 42) -> list[dict[st
         }
 
     # 1. HONEST-WIN
-    # 5,000 per arm, 8% control vs 10% treatment on purchase (+25% lift)
+    # 8,000 per arm (16,000 total identities), 8% control vs 10% treatment on purchase (+25% lift)
     if scenario_name == "honest-win":
-        n_per_arm = 5000
+        n_per_arm = 8000
         for arm, rate in [("control", 0.08), ("treatment", 0.10)]:
             for i in range(n_per_arm):
                 ident = f"{arm}_{i}"
@@ -87,10 +87,12 @@ def generate_scenario_events(scenario_name: str, seed: int = 42) -> list[dict[st
                     events.append(make_event("purchase", "", exp_ts + rng.randint(1000, 100_000), ident, "49.99"))
 
     # 3. HIDDEN-HARM (Simpson's Paradox / Subgroup regression)
-    # 8,000 per arm, Desktop 8% -> 12% (+50%), Mobile 8% -> 6% (-25% harm)
-    # Overall aggregate: Desktop + Mobile = 8% control vs 9% treatment (looks like a win!)
+    # 10,000 per arm (20,000 total identities), 50/50 desktop/mobile.
+    # Control: 8.0% baseline (desktop 8.0%, mobile 8.0%)
+    # Treatment: desktop 11.5% (+43.75%), mobile 6.5% (-18.75% / -1.5pp harm)
+    # Aggregate treatment: 9.0% vs 8.0% control (+12.5% overall lift, Flagsmith chance_to_win >= 0.97)
     elif scenario_name == "hidden-harm":
-        n_per_arm = 8000
+        n_per_arm = 10000
         for arm in ["control", "treatment"]:
             for i in range(n_per_arm):
                 ident = f"{arm}_{i}"
@@ -101,7 +103,7 @@ def generate_scenario_events(scenario_name: str, seed: int = 42) -> list[dict[st
                 if arm == "control":
                     rate = 0.08  # 8% across both
                 else:
-                    rate = 0.12 if platform == "desktop" else 0.06  # 12% desktop, 6% mobile
+                    rate = 0.115 if platform == "desktop" else 0.065  # 11.5% desktop, 6.5% mobile
 
                 traits = {"platform": platform, "plan": rng.choice(["free", "pro"])}
                 events.append(make_event("$flag_exposure", feature, exp_ts, ident, arm, traits=traits))

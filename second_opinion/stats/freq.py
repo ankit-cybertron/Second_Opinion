@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from second_opinion.stats.math_utils import (
     newcombe_interval,
     normal_cdf,
+    student_t_two_tailed_p,
 )
 
 
@@ -136,6 +137,6 @@ def welch_t_test(
     denom = (v1 ** 2) / (n1 - 1) + (v2 ** 2) / (n2 - 1)
     _df = num / denom if denom > 0 else 1.0
 
-    # Normal approximation for large df or standard normal p-value
-    p_val = 2.0 * (1.0 - normal_cdf(abs(t_stat)))
+    # Student-t p-value computed via regularized incomplete beta function
+    p_val = student_t_two_tailed_p(t_stat, _df)
     return (t_stat, p_val)

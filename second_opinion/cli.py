@@ -94,7 +94,7 @@ def run_analysis_for_experiment(
     checks.append(c6)
 
     # C7: Event data quality
-    c7 = check_event_quality(data)
+    c7 = check_event_quality(data, primary_metric=exp_cfg.primary.event)
     checks.append(c7)
 
     # Evaluate final verdict

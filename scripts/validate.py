@@ -137,6 +137,61 @@ def run_validation(replicates=2000, seed=1337):
     engine_false_ship_rate = engine_false_ships / replicates
     print(f"    Full Engine False SHIP Rate: {engine_false_ship_rate * 100:.2f}% ({engine_false_ships}/{replicates}) [elapsed: {time.time()-t0:.1f}s]")
 
+    # (d) Statistical Power / True Positive Detection Rate (Part 1 Requirement 5)
+    # 200 seeds each of:
+    # 1) 8% -> 10% lift at 8,000 identities/arm
+    # 2) 8% -> 11% lift at 5,000 identities/arm
+    print("(d) Evaluating statistical power / true positive detection (200 seeds each)...")
+    power_evals = [
+        {"name": "8% -> 10% (8k/arm)", "n": 8000, "p_c": 0.08, "p_t": 0.10, "seeds": 200},
+        {"name": "8% -> 11% (5k/arm)", "n": 5000, "p_c": 0.08, "p_t": 0.11, "seeds": 200},
+    ]
+    power_results = {}
+    for p_cfg in power_evals:
+        t0 = time.time()
+        n_arm = p_cfg["n"]
+        p_c = p_cfg["p_c"]
+        p_t = p_cfg["p_t"]
+        n_seeds = p_cfg["seeds"]
+        ships = 0
+        for s_idx in range(n_seeds):
+            sim_rng = random.Random(seed + 10000 + s_idx)
+            x_c = sum(1 for _ in range(n_arm) if sim_rng.random() < p_c)
+            x_t = sum(1 for _ in range(n_arm) if sim_rng.random() < p_t)
+            arms = {
+                "control": ArmMetrics(variant="control", identity_count=n_arm, conversions={"purchase": x_c}),
+                "treatment": ArmMetrics(variant="treatment", identity_count=n_arm, conversions={"purchase": x_t}),
+            }
+            data = ExperimentData(
+                feature_name="power_test",
+                environment_key="Development",
+                variants=["control", "treatment"],
+                arms=arms,
+                identities={},
+                quality_stats=EventQualityStats(total_events=2*n_arm, total_unique_identities=2*n_arm),
+            )
+            exp_cfg = ExperimentConfig(
+                name="power_test",
+                environment="Development",
+                primary=PrimaryMetricConfig(event="purchase"),
+                expected_split={"control": 0.5, "treatment": 0.5},
+            )
+            res = run_analysis_for_experiment(data, exp_cfg, [])
+            if res.verdict == VerdictStatus.SHIP:
+                ships += 1
+        det_rate = ships / n_seeds
+        power_results[p_cfg["name"]] = {
+            "n_per_arm": n_arm,
+            "control_rate": p_c,
+            "treatment_rate": p_t,
+            "seeds": n_seeds,
+            "ships": ships,
+            "detection_rate": det_rate,
+            "detection_percent": round(det_rate * 100, 2),
+            "elapsed_seconds": round(time.time() - t0, 2),
+        }
+        print(f"    Power [{p_cfg['name']}]: {det_rate * 100:.2f}% detection ({ships}/{n_seeds}) [elapsed: {time.time()-t0:.1f}s]")
+
     results = {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
         "replicates": replicates,
@@ -154,12 +209,14 @@ def run_validation(replicates=2000, seed=1337):
             "msprt_always_valid_false_alarm_percent": round(msprt_rate * 100, 2),
             "full_engine_false_ship_rate": engine_false_ship_rate,
             "full_engine_false_ship_percent": round(engine_false_ship_rate * 100, 2),
+            "power_detection": power_results,
         },
         "target_guarantees": {
             "msprt_target": "<= 5.0%",
             "full_engine_target": "<= 5.0%",
+            "power_8k_target": ">= 80.0%",
         },
-        "status": "PASSED" if (msprt_rate <= 0.05 and engine_false_ship_rate <= 0.05) else "FAILED",
+        "status": "PASSED" if (msprt_rate <= 0.05 and engine_false_ship_rate <= 0.05 and power_results["8% -> 10% (8k/arm)"]["detection_rate"] >= 0.80) else "FAILED",
     }
 
     os.makedirs("docs", exist_ok=True)
