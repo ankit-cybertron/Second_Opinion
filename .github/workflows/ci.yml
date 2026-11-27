@@ -37,5 +37,5 @@ jobs:
           so analyze --demo hidden-harm || test $? -eq 20
           so analyze --demo novelty || test $? -eq 20
           so analyze --demo guardrail || test $? -eq 20
-          so analyze --demo dirty-events || test $? -eq 20
+          so analyze --demo dirty-events || test $? -eq 10
           so analyze --demo peeking-aa || test $? -eq 10

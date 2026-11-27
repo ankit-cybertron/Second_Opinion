@@ -21,9 +21,9 @@
 ## Detailed Cue-by-Cue Script
 
 ### Scene 1: The Hook (0:00 – 0:20)
-**Visual**: Show Flagsmith Dashboard screen for experiment `checkout_button`. The banner displays `Variant Treatment: 99% Chance to Win, +12.5% Lift`.
+**Visual**: Show Flagsmith Dashboard screen for experiment `checkout_button`. The banner displays `Variant Treatment: 98% Chance to Win, +10.0% Lift`.
 > **Voiceover**:  
-> *"You're running an A/B test in Flagsmith. The dashboard shows your new checkout button has a 99% chance to win with a +12.5% lift. Your team wants to celebrate and roll it out immediately.*  
+> *"You're running an A/B test in Flagsmith. The dashboard shows your new checkout button has a 98% chance to win with a +10.0% lift. Your team wants to celebrate and roll it out immediately.*  
 > *Should you ship it?*  
 > *In many cases, shipping now would be a catastrophic mistake."*
 
@@ -41,17 +41,17 @@
 **Visual**: Open terminal. Run `so analyze --demo hidden-harm`.
 The terminal displays:
 ```text
-checkout_button   environment: Development   16,000 identities
-Flagsmith:        Winning, 99.0% chance to win, +12.5% lift
+checkout_button   environment: Development   20,000 identities
+Flagsmith:        Winning, 98.1% chance to win, +10.0% lift
 Second Opinion:   DON'T SHIP (Exit 20)
 
-  VETO  Segment 'platform=mobile': lift -33.8%, 95% interval (-43.7%, -22.5%), 4,000 ids/arm
+  VETO  Segment 'platform=mobile': lift -18.8%, 95% interval (-29.1%, -7.0%), 5000 ids/arm
   ok    Sample ratio matches expected split (chi2=0.00, df=1, p=1.0000)
 ```
 > **Voiceover**:  
-> *"Here's catch number one: Simpson's Paradox. In this experiment, overall conversion looked positive. But Second Opinion sliced the trait mix and discovered that while desktop converted higher, mobile users suffered a brutal -34% conversion collapse. Second Opinion vetoed the rollout with a DON'T SHIP verdict.*  
+> *"Here's catch number one: Simpson's Paradox. In this experiment, overall conversion looked positive. But Second Opinion sliced the trait mix and discovered that while desktop converted higher, mobile users suffered a severe -18.8% conversion drop. Second Opinion vetoed the rollout with a DON'T SHIP verdict.*  
 > *(Cut to running `so analyze --demo guardrail`)*  
-> *Catch number two: Guardrail regressions. Here, purchases rose +25%, but refund requests spiked +50%, breaching the team's 10% tolerance margin. Flagsmith doesn't enforce vetoes on guardrail metrics; Second Opinion does."*
+> *Catch number two: Guardrail regressions. Here, purchases rose +25.9%, but refund requests spiked +81.8%, breaching the team's 10% tolerance margin. Flagsmith doesn't enforce vetoes on guardrail metrics; Second Opinion does."*
 
 ---
 
