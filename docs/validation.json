@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27 05:44:08 UTC",
+  "timestamp": "2026-11-27 05:47:07 UTC",
   "replicates": 2000,
   "parameters": {
     "p_baseline": 0.08,
@@ -24,7 +24,7 @@
         "ships": 182,
         "detection_rate": 0.91,
         "detection_percent": 91.0,
-        "elapsed_seconds": 2.98
+        "elapsed_seconds": 2.85
       },
       "8% -> 11% (5k/arm)": {
         "n_per_arm": 5000,
@@ -34,7 +34,7 @@
         "ships": 198,
         "detection_rate": 0.99,
         "detection_percent": 99.0,
-        "elapsed_seconds": 2.64
+        "elapsed_seconds": 2.63
       }
     }
   },
