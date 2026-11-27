@@ -1,0 +1,50 @@
+"""
+Test ensuring that all numbers in README.md, docs/index.html, and docs/demo_video_script.md
+match the single source of truth in docs/numbers.json (Item 2).
+"""
+
+import json
+import unittest
+
+class TestNumbersAgreement(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open("docs/numbers.json", "r", encoding="utf-8") as f:
+            cls.numbers = json.load(f)
+        with open("README.md", "r", encoding="utf-8") as f:
+            cls.readme = f.read()
+        with open("docs/demo_video_script.md", "r", encoding="utf-8") as f:
+            cls.script = f.read()
+        with open("docs/index.html", "r", encoding="utf-8") as f:
+            cls.index_html = f.read()
+
+    def test_calibration_numbers_match(self):
+        cal = self.numbers["calibration"]
+        # 20.15% naive win rate
+        self.assertIn(f"{cal['naive_false_win_percent']:.2f}%", self.readme)
+        self.assertIn(f"{cal['naive_false_win_percent']:.2f}%", self.script)
+        # 1.70% mSPRT false alarm
+        self.assertIn(f"{cal['msprt_false_alarm_percent']:.2f}%", self.readme)
+        self.assertIn(f"{cal['msprt_false_alarm_percent']:.2f}%", self.script)
+        # 0.15% full engine
+        self.assertIn(f"{cal['full_engine_false_ship_percent']:.2f}%", self.readme)
+        # 8% base rate
+        self.assertIn(f"{cal['base_rate_percent']:.0f}% base rate", self.readme)
+        self.assertIn(f"{cal['base_rate_percent']:.0f}% base rate", self.script)
+
+    def test_hidden_harm_numbers_match(self):
+        hh = self.numbers["scenarios"]["hidden-harm"]
+        self.assertIn(f"{hh['live_chance_to_win_percent']:.1f}%", self.readme)
+        self.assertIn(f"{hh['live_lift_percent']:.1f}%", self.readme)
+        self.assertIn(f"{hh['live_chance_to_win_percent']:.1f}%", self.script)
+        self.assertIn(f"{hh['live_lift_percent']:.1f}%", self.script)
+        self.assertIn(f"{hh['live_chance_to_win_percent']:.1f}%", self.index_html)
+        self.assertIn(f"{hh['live_lift_percent']:.1f}%", self.index_html)
+
+    def test_honest_win_numbers_match(self):
+        hw = self.numbers["scenarios"]["honest-win"]
+        self.assertIn(f"+{hw['live_lift_percent']:.1f}%", self.readme)
+        self.assertIn("16k users", self.readme)
+
+if __name__ == "__main__":
+    unittest.main()

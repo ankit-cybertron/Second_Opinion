@@ -20,13 +20,13 @@
 When evaluated on an experiment where aggregate conversions rise but mobile users suffer severe regressions:
 
 ```text
-checkout_button   environment: Development   20,000 identities
-Flagsmith:        Winning, 98.1% chance to win, +10.0% lift
+checkout_button   environment: Development   24,000 identities
+Flagsmith:        Winning, 99.7% chance to win, +13.3% lift
 Second Opinion:   DON'T SHIP (Exit 20)
 
-  VETO  Segment 'platform=mobile': lift -18.8%, 95% interval (-29.1%, -7.0%), 5000 ids/arm
+  VETO  Segment 'platform=mobile': lift -16.2%, 95% interval (-26.4%, -4.5%), 6000 ids/arm
   ok    Sample ratio matches expected split (chi2=0.00, df=1, p=1.0000)
-  ok    Aggregate primary metric win: chance to win 98.1%, frequentist p=0.0377, lift +10.0%
+  ok    Aggregate primary metric win: chance to win 99.7%, frequentist p=0.0030, lift +13.3%
   ok    Event data quality verified: clean schemas, zero naming anomalies, high integrity
 ```
 
@@ -58,8 +58,8 @@ Here is what happens when experiments with real-world flaws are evaluated by Fla
 
 | Experiment Trap | Flagsmith Dashboard (Delta Method) | Second Opinion Trust Layer | Verdict & Action |
 | :--- | :--- | :--- | :--- |
-| **1. Subgroup Harm (`hidden-harm`)**<br>*Simpson's Paradox* | **Winning, 98.1% chance to win**, **+10.0% lift**.<br>The dashboard looks green and invites rollout. | **VETO (C4)**: Segment `platform=mobile` shows a credible **-18.8%** drop (95% CI: `[-29.1%, -7.0%]`) across 5,000 users/arm. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Protects mobile revenue from aggregate illusion. |
-| **2. Guardrail Regression (`guardrail`)**<br>*Unintended side effect* | **Winning, 99.8% chance to win**, **+25.9% lift** on purchases. | **VETO (C3)**: Refund requests spiked **+81.8%**; posterior probability of harm $> 10\%$ is **99.9%**. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Halts rollouts that increase churn or cost. |
+| **1. Subgroup Harm (`hidden-harm`)**<br>*Simpson's Paradox* | **Winning, 99.7% chance to win**, **+13.3% lift**.<br>The dashboard looks green and invites rollout. | **VETO (C4)**: Segment `platform=mobile` shows a credible **-16.2%** drop (95% CI: `[-26.4%, -4.5%]`) across 6,000 users/arm. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Protects mobile revenue from aggregate illusion. |
+| **2. Guardrail Regression (`guardrail`)**<br>*Unintended side effect* | **Winning, 99.5% chance to win**, **+26.0% lift** on purchases. | **VETO (C3)**: Refund requests spiked **+81.8%**; posterior probability of harm $> 10\%$ is **99.9%**. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Halts rollouts that increase churn or cost. |
 | **3. Continuous Peeking (`peeking-aa`)**<br>*Premature false wins* | **Claims 95%+ win** intermittently during daily checks.<br>*(FAQ claims checking often does not inflate error rate)* | **HOLD (C6)**: Johari et al. mSPRT always-valid $p$-value ($p=1.000$) prevents false stops. | 🟡 **`HOLD` (Exit 10)**<br>Suppresses the 20.15% naive false win rate. |
 
 ---
@@ -146,9 +146,9 @@ Every claim is backed by reproducible test runs on golden fixtures:
 | :--- | :--- | :--- | :--- | :---: |
 | `honest-win` | Authentic lift (8% $\to$ 10%, 16k users) | Winning (100.0% win prob, +29.9% lift) | 🟢 **SHIP** | `0` |
 | `srm` | Assignment bug (70/30 split on 50/50 flag) | Unreliable split ($p < 10^{-15}$) | 🔴 **DON'T SHIP** (C1) | `20` |
-| `hidden-harm` | Simpson's Paradox: mobile harmed (-18.8%) | Winning (98.1% win prob, +10.0% lift) | 🔴 **DON'T SHIP** (C4) | `20` |
-| `novelty` | Day 1 surge (+100%) collapses by Days 2–3 | Winning overall from Day 1 spike | 🔴 **DON'T SHIP** (C5) | `20` |
-| `guardrail` | Purchases up (+25.9%), but refunds spike +81.8% | Winning on purchase metric | 🔴 **DON'T SHIP** (C3) | `20` |
+| `hidden-harm` | Simpson's Paradox: mobile harmed (-16.2%) | Winning (99.7% win prob, +13.3% lift) | 🔴 **DON'T SHIP** (C4) | `20` |
+| `novelty` | Day 1 surge (+82.7%) collapses by Days 2–3 | Winning overall from Day 1 spike | 🔴 **DON'T SHIP** (C5) | `20` |
+| `guardrail` | Purchases up (+26.0%), but refunds spike +81.8% | Winning on purchase metric (99.5% win) | 🔴 **DON'T SHIP** (C3) | `20` |
 | `dirty-events` | 15% conversions sent as `Signup_Completed` | Instrumentation case defect | 🟡 **HOLD** (C7) | `10` |
 | `peeking-aa` | True A/A test under daily peeking | False win spikes at early looks | 🟡 **HOLD** (C6) | `10` |
 

@@ -1,0 +1,184 @@
+{
+  "honest-win": {
+    "scenario": "honest-win",
+    "experiment_id": 2,
+    "control": {
+      "n": 8000,
+      "conversions": 625.0
+    },
+    "treatment": {
+      "n": 8000,
+      "conversions": 812.0
+    },
+    "live_flagsmith": {
+      "lift": 0.2992000000000001,
+      "lift_percent": 29.92,
+      "chance_to_win": 0.9999970829621471,
+      "ci_low": 0.16981331329632152,
+      "ci_high": 0.4285866867036786
+    },
+    "second_opinion_replica": {
+      "lift": 0.2992000000000001,
+      "lift_percent": 29.92,
+      "chance_to_win": 0.9999970829621471,
+      "diff_vs_live": 0.0
+    },
+    "reconciliation_passed": true
+  },
+  "srm": {
+    "scenario": "srm",
+    "experiment_id": 3,
+    "control": {
+      "n": 7000,
+      "conversions": 506.0
+    },
+    "treatment": {
+      "n": 3000,
+      "conversions": 245.0
+    },
+    "live_flagsmith": {
+      "lift": 0.12977602108036887,
+      "lift_percent": 12.98,
+      "chance_to_win": 0.9378902347226439,
+      "ci_low": -0.03568036587899964,
+      "ci_high": 0.2952324080397374
+    },
+    "second_opinion_replica": {
+      "lift": 0.12977602108036887,
+      "lift_percent": 12.98,
+      "chance_to_win": 0.9378902347226439,
+      "diff_vs_live": 0.0
+    },
+    "reconciliation_passed": true
+  },
+  "hidden-harm": {
+    "scenario": "hidden-harm",
+    "experiment_id": 4,
+    "control": {
+      "n": 12000,
+      "conversions": 969.0
+    },
+    "treatment": {
+      "n": 12000,
+      "conversions": 1098.0
+    },
+    "live_flagsmith": {
+      "lift": 0.13312693498452008,
+      "lift_percent": 13.31,
+      "chance_to_win": 0.997345446404488,
+      "ci_low": 0.039527113428553334,
+      "ci_high": 0.22672675654048682
+    },
+    "second_opinion_replica": {
+      "lift": 0.13312693498452008,
+      "lift_percent": 13.31,
+      "chance_to_win": 0.997345446404488,
+      "diff_vs_live": 0.0
+    },
+    "reconciliation_passed": true
+  },
+  "novelty": {
+    "scenario": "novelty",
+    "experiment_id": 5,
+    "control": {
+      "n": 3000,
+      "conversions": 251.0
+    },
+    "treatment": {
+      "n": 3000,
+      "conversions": 384.0
+    },
+    "live_flagsmith": {
+      "lift": 0.5298804780876494,
+      "lift_percent": 52.99,
+      "chance_to_win": 0.9999966051916171,
+      "ci_low": 0.2991015282411361,
+      "ci_high": 0.7606594279341626
+    },
+    "second_opinion_replica": {
+      "lift": 0.5298804780876494,
+      "lift_percent": 52.99,
+      "chance_to_win": 0.9999966051916171,
+      "diff_vs_live": 0.0
+    },
+    "reconciliation_passed": true
+  },
+  "guardrail": {
+    "scenario": "guardrail",
+    "experiment_id": 6,
+    "control": {
+      "n": 3000,
+      "conversions": 250.0
+    },
+    "treatment": {
+      "n": 3000,
+      "conversions": 315.0
+    },
+    "live_flagsmith": {
+      "lift": 0.26,
+      "lift_percent": 26.0,
+      "chance_to_win": 0.9947280073299951,
+      "ci_low": 0.060743414334543555,
+      "ci_high": 0.45925658566545646
+    },
+    "second_opinion_replica": {
+      "lift": 0.26,
+      "lift_percent": 26.0,
+      "chance_to_win": 0.994728007329995,
+      "diff_vs_live": 1.1102230246251565e-16
+    },
+    "reconciliation_passed": true
+  },
+  "dirty-events": {
+    "scenario": "dirty-events",
+    "experiment_id": 7,
+    "control": {
+      "n": 3000,
+      "conversions": 184.0
+    },
+    "treatment": {
+      "n": 3000,
+      "conversions": 211.0
+    },
+    "live_flagsmith": {
+      "lift": 0.14673913043478262,
+      "lift_percent": 14.67,
+      "chance_to_win": 0.90526184633671,
+      "ci_low": -0.07244908383285203,
+      "ci_high": 0.3659273447024173
+    },
+    "second_opinion_replica": {
+      "lift": 0.14673913043478262,
+      "lift_percent": 14.67,
+      "chance_to_win": 0.90526184633671,
+      "diff_vs_live": 0.0
+    },
+    "reconciliation_passed": true
+  },
+  "peeking-aa": {
+    "scenario": "peeking-aa",
+    "experiment_id": 8,
+    "control": {
+      "n": 5000,
+      "conversions": 370.0
+    },
+    "treatment": {
+      "n": 5000,
+      "conversions": 376.0
+    },
+    "live_flagsmith": {
+      "lift": 0.016216216216216307,
+      "lift_percent": 1.62,
+      "chance_to_win": 0.5895960030812432,
+      "ci_low": -0.12410332460917586,
+      "ci_high": 0.15653575704160846
+    },
+    "second_opinion_replica": {
+      "lift": 0.016216216216216307,
+      "lift_percent": 1.62,
+      "chance_to_win": 0.589596003081243,
+      "diff_vs_live": 1.1102230246251565e-16
+    },
+    "reconciliation_passed": true
+  }
+}

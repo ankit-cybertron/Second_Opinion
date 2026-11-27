@@ -1,0 +1,109 @@
+{
+  "timestamp": "",
+  "scenarios": {
+    "honest-win": {
+      "total_identities": 16000,
+      "identities_per_arm": 8000,
+      "control_conversions": 625.0,
+      "treatment_conversions": 812.0,
+      "live_lift_percent": 29.92,
+      "live_chance_to_win": 0.9999970829621471,
+      "live_chance_to_win_percent": 100.0,
+      "verdict": "SHIP",
+      "exit_code": 0,
+      "failing_check_id": null,
+      "failing_check_message": null
+    },
+    "srm": {
+      "total_identities": 10000,
+      "identities_per_arm": 7000,
+      "control_conversions": 506.0,
+      "treatment_conversions": 245.0,
+      "live_lift_percent": 12.98,
+      "live_chance_to_win": 0.9378902347226439,
+      "live_chance_to_win_percent": 93.8,
+      "verdict": "DON'T SHIP",
+      "exit_code": 20,
+      "failing_check_id": "C1",
+      "failing_check_message": "Severe Sample Ratio Mismatch (chi2=1600.00, df=1, p=0.00e+00 < 0.001). Traffic assignment is broken."
+    },
+    "hidden-harm": {
+      "total_identities": 24000,
+      "identities_per_arm": 12000,
+      "control_conversions": 969.0,
+      "treatment_conversions": 1098.0,
+      "live_lift_percent": 13.31,
+      "live_chance_to_win": 0.997345446404488,
+      "live_chance_to_win_percent": 99.7,
+      "verdict": "DON'T SHIP",
+      "exit_code": 20,
+      "failing_check_id": "C4",
+      "failing_check_message": "VETO: Credible harm detected in subgroup: Segment 'platform=mobile': lift -16.2%, 95% interval (-26.4%, -4.5%), 6000 identities/arm"
+    },
+    "novelty": {
+      "total_identities": 6000,
+      "identities_per_arm": 3000,
+      "control_conversions": 251.0,
+      "treatment_conversions": 384.0,
+      "live_lift_percent": 52.99,
+      "live_chance_to_win": 0.9999966051916171,
+      "live_chance_to_win_percent": 100.0,
+      "verdict": "DON'T SHIP",
+      "exit_code": 20,
+      "failing_check_id": "C5",
+      "failing_check_message": "VETO: Variant 'treatment' suffered novelty decay: Day 1 lift +82.7% (win prob 100.0%), but Days 2-3 lift faded to +2.0% (win prob 56.0%)."
+    },
+    "guardrail": {
+      "total_identities": 6000,
+      "identities_per_arm": 3000,
+      "control_conversions": 250.0,
+      "treatment_conversions": 315.0,
+      "live_lift_percent": 26.0,
+      "live_chance_to_win": 0.9947280073299951,
+      "live_chance_to_win_percent": 99.5,
+      "verdict": "DON'T SHIP",
+      "exit_code": 20,
+      "failing_check_id": "C3",
+      "failing_check_message": "VETO: Guardrail 'refund_requested' regressed on 'treatment' (prob of harm > 10% tolerance is 99.9%, relative change +81.8%)"
+    },
+    "dirty-events": {
+      "total_identities": 6000,
+      "identities_per_arm": 3000,
+      "control_conversions": 184.0,
+      "treatment_conversions": 211.0,
+      "live_lift_percent": 14.67,
+      "live_chance_to_win": 0.90526184633671,
+      "live_chance_to_win_percent": 90.5,
+      "verdict": "HOLD",
+      "exit_code": 10,
+      "failing_check_id": "C7",
+      "failing_check_message": "BLOCKER: Event naming case/whitespace mismatches detected ('Signup_Completed' -> 'signup_completed'). Flagsmith silently drops or ignores unmatched event names!"
+    },
+    "peeking-aa": {
+      "total_identities": 10000,
+      "identities_per_arm": 5000,
+      "control_conversions": 370.0,
+      "treatment_conversions": 376.0,
+      "live_lift_percent": 1.62,
+      "live_chance_to_win": 0.5895960030812432,
+      "live_chance_to_win_percent": 59.0,
+      "verdict": "HOLD",
+      "exit_code": 10,
+      "failing_check_id": "C6",
+      "failing_check_message": "Variant 'treatment' not safe to stop (mSPRT p=1.0000 > 0.05)."
+    }
+  },
+  "calibration": {
+    "replicates": 2000,
+    "base_rate": 0.08,
+    "base_rate_percent": 8.0,
+    "identities_per_arm_day": 500,
+    "naive_looks": 14,
+    "naive_false_win_percent": 20.15,
+    "msprt_looks": 20,
+    "msprt_false_alarm_percent": 1.7,
+    "full_engine_false_ship_percent": 0.15,
+    "power_8k_detection_percent": 91.0,
+    "power_5k_detection_percent": 99.0
+  }
+}

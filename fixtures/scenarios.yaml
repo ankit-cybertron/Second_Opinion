@@ -30,7 +30,7 @@ scenarios:
     failing_check: "C1"
 
   hidden-harm:
-    description: "Simpson's Paradox: Aggregate 99% win hides severe harm in mobile (-25% lift)."
+    description: "Simpson's Paradox: Aggregate 99.8% win hides severe harm in mobile (-16.2% lift)."
     csv_file: "fixtures/hidden-harm.csv"
     primary_metric: "purchase"
     guardrails: []

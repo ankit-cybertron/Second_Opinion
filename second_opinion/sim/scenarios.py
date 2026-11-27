@@ -26,7 +26,7 @@ SCENARIO_CONFIGS: dict[str, dict[str, Any]] = {
         "failing_check": "C1",
     },
     "hidden-harm": {
-        "description": "Simpson's Paradox: Aggregate 99% win hides severe harm in mobile users (-25% lift).",
+        "description": "Simpson's Paradox: Aggregate 99.8% win hides severe harm in mobile users (-16.2% lift).",
         "primary_metric": "purchase",
         "guardrails": [],
         "segments": ["platform"],

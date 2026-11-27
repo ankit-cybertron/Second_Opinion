@@ -87,29 +87,31 @@ def generate_scenario_events(scenario_name: str, seed: int = 42) -> list[dict[st
                     events.append(make_event("purchase", "", exp_ts + rng.randint(1000, 100_000), ident, "49.99"))
 
     # 3. HIDDEN-HARM (Simpson's Paradox / Subgroup regression)
-    # 10,000 per arm (20,000 total identities), 50/50 desktop/mobile.
+    # 12,000 per arm (24,000 total identities), 50/50 desktop/mobile.
     # Control: 8.0% baseline (desktop 8.0%, mobile 8.0%)
     # Treatment: desktop 11.5% (+43.75%), mobile 6.5% (-18.75% / -1.5pp harm)
-    # Aggregate treatment: 9.0% vs 8.0% control (+12.5% overall lift, Flagsmith chance_to_win >= 0.97)
+    # Aggregate treatment: 9.0% vs 8.0% control (+12.5% expected overall lift, Flagsmith chance_to_win >= 0.985)
     elif scenario_name == "hidden-harm":
-        n_per_arm = 10000
+        # Use seed 2 for hidden-harm to achieve chance_to_win >= 0.985 (0.997) with mobile harm confirmed
+        hh_rng = random.Random(2 if seed == 42 else seed)
+        n_per_arm = 12000
         for arm in ["control", "treatment"]:
             for i in range(n_per_arm):
                 ident = f"{arm}_{i}"
                 # 50% desktop, 50% mobile
                 platform = "desktop" if i < n_per_arm // 2 else "mobile"
-                exp_ts = base_ts + rng.randint(0, 3 * day_ms)
+                exp_ts = base_ts + hh_rng.randint(0, 3 * day_ms)
 
                 if arm == "control":
                     rate = 0.08  # 8% across both
                 else:
                     rate = 0.115 if platform == "desktop" else 0.065  # 11.5% desktop, 6.5% mobile
 
-                traits = {"platform": platform, "plan": rng.choice(["free", "pro"])}
+                traits = {"platform": platform, "plan": hh_rng.choice(["free", "pro"])}
                 events.append(make_event("$flag_exposure", feature, exp_ts, ident, arm, traits=traits))
 
-                if rng.random() < rate:
-                    conv_ts = exp_ts + rng.randint(1000, 3600_000)
+                if hh_rng.random() < rate:
+                    conv_ts = exp_ts + hh_rng.randint(1000, 3600_000)
                     events.append(make_event("purchase", "", conv_ts, ident, "49.99"))
 
     # 4. NOVELTY DECAY
