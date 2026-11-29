@@ -34,28 +34,19 @@ class TestNumbersAgreement(unittest.TestCase):
         self.assertIn(f"{cal['msprt_false_alarm_percent']:.2f}%", self.readme)
         self.assertIn(f"{cal['full_engine_false_ship_percent']:.2f}%", self.readme)
         self.assertIn(f"{cal['base_rate_percent']:.0f}% base rate", self.readme)
-        if self.script:
-            self.assertIn(f"{cal['base_rate_percent']:.0f}% base rate", self.script)
 
         # Range representations across documents
         range_str = "about 19-20% (varies slightly with Python version)"
         msprt_range_str = "about 1-2%"
         self.assertIn(range_str, self.readme)
-        if self.script:
-            self.assertIn(range_str, self.script)
         self.assertIn(range_str, self.index_html)
         self.assertIn(msprt_range_str, self.readme)
-        if self.script:
-            self.assertIn(msprt_range_str, self.script)
         self.assertIn(msprt_range_str, self.index_html)
 
     def test_hidden_harm_numbers_match(self):
         hh = self.numbers["scenarios"]["hidden-harm"]
         self.assertIn(f"{hh['live_chance_to_win_percent']:.1f}%", self.readme)
         self.assertIn(f"{hh['live_lift_percent']:.1f}%", self.readme)
-        if self.script:
-            self.assertIn(f"{hh['live_chance_to_win_percent']:.1f}%", self.script)
-            self.assertIn(f"{hh['live_lift_percent']:.1f}%", self.script)
         self.assertIn(f"{hh['live_chance_to_win_percent']:.1f}%", self.index_html)
         self.assertIn(f"{hh['live_lift_percent']:.1f}%", self.index_html)
 

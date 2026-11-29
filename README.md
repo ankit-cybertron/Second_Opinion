@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith" width="440"/>
+  <img src="https://raw.githubusercontent.com/ankit-cybertron/Second_Opinion/main/docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith" width="440"/>
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/flagsmith-second-opinion/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/second_opinion_text_logo.png">
-      <source media="(prefers-color-scheme: light)" srcset="docs/second_opinion_text_logo_light.png">
-      <img src="docs/second_opinion_text_logo.png" alt="Second Opinion" width="380"/>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ankit-cybertron/Second_Opinion/main/docs/second_opinion_text_logo.png">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ankit-cybertron/Second_Opinion/main/docs/second_opinion_text_logo_light.png">
+      <img src="https://raw.githubusercontent.com/ankit-cybertron/Second_Opinion/main/docs/second_opinion_text_logo.png" alt="Second Opinion" width="380"/>
     </picture>
   </a>
 </p>
@@ -217,7 +217,7 @@ jobs:
 ## Track 03: Build on Open Source Flagsmith
 
 <p align="center">
-  <img src="docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experiment" width="360"/>
+  <img src="https://raw.githubusercontent.com/ankit-cybertron/Second_Opinion/main/docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experiment" width="360"/>
 </p>
 
 Second Opinion is designed specifically for **Track 03** of the WeMakeDevs Flagsmith Hackathon:
