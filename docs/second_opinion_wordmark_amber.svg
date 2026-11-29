@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 130" width="680" height="130" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Left Shield Icon Mark -->
+  <g transform="translate(25, 20)">
+    <!-- Subtle glow background -->
+    <path d="M 45 5 L 82 18 C 82 58, 62 82, 45 92 C 28 82, 8 58, 8 18 Z" fill="url(#glowGrad)" filter="url(#softGlow)"/>
+    <!-- Outer Shield Contour -->
+    <path d="M 45 8 L 80 20 C 80 56, 61 78, 45 88 C 29 78, 10 56, 10 20 Z" fill="#0f172a" stroke="url(#shieldGrad)" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Inner Checkmark / Gate Motif -->
+    <path d="M 28 48 L 40 60 L 62 36" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Typography: SECOND OPINION -->
+  <!-- "SECOND" in bold modern sans-serif -->
+  <text x="135" y="72" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="52" font-weight="800" fill="#ffffff" letter-spacing="2">SECOND</text>
+  
+  <!-- "OPINION" in high-contrast cyan / slate accent -->
+  <text x="375" y="72" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="52" font-weight="300" fill="#f59e0b" letter-spacing="4">OPINION</text>
+
+  <!-- Subtitle pill tagline -->
+  <text x="138" y="98" font-family="-apple-system, BlinkMacSystemFont, 'Menlo', monospace" font-size="13" font-weight="600" fill="#94a3b8" letter-spacing="4">AUTOMATED EXPERIMENTATION GATEWAY</text>
+  <circle cx="490" cy="94" r="3" fill="#f59e0b"/>
+  <text x="502" y="98" font-family="-apple-system, BlinkMacSystemFont, 'Menlo', monospace" font-size="12" font-weight="600" fill="#f59e0b" letter-spacing="2">VERIFIED</text>
+</svg>

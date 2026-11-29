@@ -1,8 +1,9 @@
 import { forwardRef } from "react";
-import { Flag, Play, RotateCcw, SkipForward, Users } from "lucide-react";
+import { Flag, Globe, Play, RotateCcw, SkipForward, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CURRENT_VERSION } from "@/lib/second-opinion/scenarioService";
 import type { Speed } from "@/lib/second-opinion/types";
+import type { PreviewData } from "./WebsitePreviewModal";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -14,10 +15,11 @@ interface Props {
   onRun: () => void;
   onStep: () => void;
   onReset: () => void;
+  onOpenPreview: (data: PreviewData) => void;
 }
 
 export const CurrentVersionCard = forwardRef<HTMLDivElement, Props>(function CurrentVersionCard(
-  { running, canStep, hasRun, speed, onSpeed, onRun, onStep, onReset },
+  { running, canStep, hasRun, speed, onSpeed, onRun, onStep, onReset, onOpenPreview },
   ref,
 ) {
   const v = CURRENT_VERSION;
@@ -36,6 +38,15 @@ export const CurrentVersionCard = forwardRef<HTMLDivElement, Props>(function Cur
             <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5"><Flag className="h-3 w-3 text-accent" />{v.flag}</span>
             <span className="rounded-md border border-border bg-muted/60 px-2 py-0.5">baseline: {v.baseline}</span>
             <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5"><Users className="h-3 w-3" />{v.users}</span>
+            <button
+              type="button"
+              onClick={() => onOpenPreview({ id: "main", name: "Current Version (v0.1.0)", branch: "main", verdict: "SHIP", exitCode: 0 })}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5 text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer"
+              title="Preview baseline website version"
+            >
+              <Globe className="h-3 w-3 text-accent" />
+              <span>Preview Site ↗</span>
+            </button>
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-stretch gap-2 md:items-end">

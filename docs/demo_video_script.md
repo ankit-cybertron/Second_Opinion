@@ -25,7 +25,7 @@
 ## Detailed Cue-by-Cue Script
 
 ### Scene 1: The Hook (0:00 – 0:20)
-**Visual**: Show Flagsmith Dashboard screen for experiment `checkout_button`. The banner displays `Variant Treatment: 99.7% Chance to Win, +13.3% Lift`.
+**Visual**: Play `docs/second_opinion_deadeye_intro.mp4` (11.5s cinematic Dead Eye animation targeting production traps with Red 'X' stamps, Flagsmith & WeMakeDevs branding, and typewriter audit card), transitioning directly into Flagsmith Dashboard screen for experiment `checkout_button`. The banner displays `Variant Treatment: 99.7% Chance to Win, +13.3% Lift`.
 > **Voiceover**:  
 > *"You're running an A/B test in Flagsmith. The dashboard shows your new checkout button has a 99.7% chance to win with a +13.3% lift. Your team wants to celebrate and roll it out immediately.*  
 > *Should you ship it?*  

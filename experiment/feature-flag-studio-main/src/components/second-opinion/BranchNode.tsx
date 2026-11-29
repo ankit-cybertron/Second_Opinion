@@ -1,7 +1,8 @@
 import { forwardRef } from "react";
-import { AlertTriangle, Check, GitBranch, Minus, X } from "lucide-react";
+import { AlertTriangle, Check, GitBranch, Globe, Minus, X } from "lucide-react";
 import { EXIT_LABEL, LAYERS } from "@/lib/second-opinion/scenarioService";
 import type { BranchRunState, BranchScenario, RunStatus } from "@/lib/second-opinion/types";
+import type { PreviewData } from "./WebsitePreviewModal";
 import { cn } from "@/lib/utils";
 import { nodeClass, verdictClass } from "./status";
 
@@ -22,9 +23,10 @@ interface Props {
   hovered: boolean;
   onHover: (h: boolean) => void;
   onInspect: (layer?: number) => void;
+  onOpenPreview: (data: PreviewData) => void;
 }
 
-export const BranchNode = forwardRef<HTMLDivElement, Props>(function BranchNode({ scenario, run, dimmed, hovered, onHover, onInspect }, ref) {
+export const BranchNode = forwardRef<HTMLDivElement, Props>(function BranchNode({ scenario, run, dimmed, hovered, onHover, onInspect, onOpenPreview }, ref) {
   const haltIdx = run.layerStatuses.findIndex((s) => s === "FAIL" || s === "WARN");
   const halted = haltIdx >= 0;
   const scanning = run.activeLayer !== null && run.layerStatuses[run.activeLayer] === "RUNNING";
@@ -52,7 +54,27 @@ export const BranchNode = forwardRef<HTMLDivElement, Props>(function BranchNode(
         <GitBranch className="h-3 w-3 shrink-0 text-primary-glow" />
         <span className="truncate font-mono text-[11px] font-semibold" title={scenario.branch}>{scenario.branch.replace("feature/", "")}</span>
       </div>
-      <p className="mt-0.5 truncate pl-3 text-[10px] text-muted-foreground">{scenario.team}</p>
+      <div className="mt-1 flex items-center justify-between pl-3">
+        <p className="truncate text-[10px] text-muted-foreground">{scenario.team}</p>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenPreview({
+              id: scenario.id,
+              name: scenario.name,
+              branch: scenario.branch,
+              verdict: scenario.verdict,
+              exitCode: scenario.exitCode,
+            });
+          }}
+          className="inline-flex items-center gap-1 rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground hover:border-primary hover:text-foreground transition-colors cursor-pointer"
+          title={`Preview website version for ${scenario.branch}`}
+        >
+          <Globe className="h-2.5 w-2.5 text-primary-glow" />
+          <span>Preview ↗</span>
+        </button>
+      </div>
 
       <div className="mt-3 flex justify-between">
         {LAYERS.map((l, i) => {

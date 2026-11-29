@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { SCENARIOS } from "@/lib/second-opinion/scenarioService";
 import type { BranchRunState, BranchScenario } from "@/lib/second-opinion/types";
+import type { PreviewData } from "./WebsitePreviewModal";
 import { BranchNode } from "./BranchNode";
 
 interface Props {
@@ -10,11 +11,12 @@ interface Props {
   running: boolean;
   isDimmed: (s: BranchScenario) => boolean;
   onInspect: (s: BranchScenario, layer?: number) => void;
+  onOpenPreview: (data: PreviewData) => void;
 }
 
 type Path = { id: string; d: string };
 
-export function TopologyCanvas({ root, rootRef, runs, running, isDimmed, onInspect }: Props) {
+export function TopologyCanvas({ root, rootRef, runs, running, isDimmed, onInspect, onOpenPreview }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [paths, setPaths] = useState<Path[]>([]);
@@ -84,6 +86,7 @@ export function TopologyCanvas({ root, rootRef, runs, running, isDimmed, onInspe
             hovered={hovered === s.id}
             onHover={(h) => setHovered(h ? s.id : null)}
             onInspect={(layer) => onInspect(s, layer)}
+            onOpenPreview={onOpenPreview}
           />
         ))}
       </div>
