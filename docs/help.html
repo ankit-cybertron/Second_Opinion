@@ -15,7 +15,7 @@
     <nav class="nav" aria-label="Pages"><a href="report.html">Report / Diagnostics</a><a href="help.html" aria-current="page">How to Use</a><a href="about.html">About &amp; Architecture</a></nav>
     <div class="ext">
       <a href="http://localhost:5173/" target="_blank" rel="noopener" title="Runs locally at localhost:5173">Live Simulator ↗</a>
-      <a href="https://pypi.org/project/flagsmith-second-opinion/" target="_blank" rel="noopener">PyPI (v0.1.1) ↗</a>
+      <a href="https://pypi.org/project/flagsmith-second-opinion/" target="_blank" rel="noopener">PyPI (v0.1.2) ↗</a>
       <a href="https://github.com/ankit-cybertron/Second_Opinion" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </div>
@@ -76,7 +76,7 @@ so sim all</code></pre></div>
 
 <h2 id="flagsmith">Self-hosted Flagsmith integration</h2>
 <div class="note caution">
-<p><strong class="t-warn">Known limitation in v0.1.1: live PostgreSQL runs do not detect segment harm or novelty decay.</strong></p>
+<p><strong class="t-warn">Known limitation in v0.1.2: live PostgreSQL runs do not detect segment harm or novelty decay.</strong></p>
 <p>The PostgreSQL reader does not load per-segment conversions or time windows. With the <code>hidden-harm</code> events loaded into PostgreSQL 16,
 the result was <strong>HOLD (exit 10)</strong> with “No subgroup harm detected”, while the CSV demo gives DON'T SHIP (exit 20).
 Do not rely on a live database run to catch these two traps.</p>
@@ -105,7 +105,7 @@ experiments:
       control: 0.5
       treatment: 0.5</code></pre></div>
 <h3>Keeping the URL in <code>SO_DATABASE_URL</code></h3>
-<p>The v0.1.1 CLI does <strong>not</strong> read <code>SO_DATABASE_URL</code> by itself. To keep credentials out of the repository,
+<p>The v0.1.2 CLI does <strong>not</strong> read <code>SO_DATABASE_URL</code> by itself. To keep credentials out of the repository,
 write the variable into a temporary config before running:</p>
 <div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c14">Copy</button></div><pre><code id="c14">export SO_DATABASE_URL="postgresql://flagsmith:flagsmith@localhost:5432/flagsmith"
 
@@ -188,7 +188,7 @@ Exit 20 fails the job. Exit 10 passes with a warning. Errors and insufficient da
 <p class="small">The PostgreSQL limitation above applies in CI too.</p>
 </main>
 </div>
-<footer>Second Opinion v0.1.1 · BSD-3-Clause · <a href="https://github.com/ankit-cybertron/Second_Opinion">Source</a> · <a href="https://pypi.org/project/flagsmith-second-opinion/">PyPI</a></footer>
+<footer>Second Opinion v0.1.2 · BSD-3-Clause · <a href="https://github.com/ankit-cybertron/Second_Opinion">Source</a> · <a href="https://pypi.org/project/flagsmith-second-opinion/">PyPI</a></footer>
 <script src="site.js"></script>
 </body>
 </html>
