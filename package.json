@@ -1,0 +1,8 @@
+{
+  "name": "second-opinion-root",
+  "private": true,
+  "scripts": {
+    "build": "cd experiment/feature-flag-studio-main && bun install && bun run build",
+    "deploy": "cd experiment/feature-flag-studio-main && npx wrangler deploy"
+  }
+}
