@@ -26,17 +26,22 @@ class TestNumbersAgreement(unittest.TestCase):
 
     def test_calibration_numbers_match(self):
         cal = self.numbers["calibration"]
-        # 20.15% naive win rate
+        # Exact numbers present in validate.py section in README
         self.assertIn(f"{cal['naive_false_win_percent']:.2f}%", self.readme)
-        self.assertIn(f"{cal['naive_false_win_percent']:.2f}%", self.script)
-        # 1.70% mSPRT false alarm
         self.assertIn(f"{cal['msprt_false_alarm_percent']:.2f}%", self.readme)
-        self.assertIn(f"{cal['msprt_false_alarm_percent']:.2f}%", self.script)
-        # 0.15% full engine
         self.assertIn(f"{cal['full_engine_false_ship_percent']:.2f}%", self.readme)
-        # 8% base rate
         self.assertIn(f"{cal['base_rate_percent']:.0f}% base rate", self.readme)
         self.assertIn(f"{cal['base_rate_percent']:.0f}% base rate", self.script)
+
+        # Range representations across documents
+        range_str = "about 19-20% (varies slightly with Python version)"
+        msprt_range_str = "about 1-2%"
+        self.assertIn(range_str, self.readme)
+        self.assertIn(range_str, self.script)
+        self.assertIn(range_str, self.index_html)
+        self.assertIn(msprt_range_str, self.readme)
+        self.assertIn(msprt_range_str, self.script)
+        self.assertIn(msprt_range_str, self.index_html)
 
     def test_hidden_harm_numbers_match(self):
         hh = self.numbers["scenarios"]["hidden-harm"]

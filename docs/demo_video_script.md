@@ -67,7 +67,7 @@ Second Opinion:   DON'T SHIP (Exit 20)
 **Visual**: GitHub Actions pull request page showing `Experiment Deploy Gate` blocking the merge. Show terminal running `so calibrate --replicates 2000`.
 > **Voiceover**:  
 > *"Second Opinion is engineered as a CI/CD deploy gate. It returns exit code 0 for SHIP, 10 for HOLD, and 20 for DON'T SHIP.*  
-> *"Flagsmith's documentation states: 'Unlike with p-values, you can check results as often as you like without inflating your error rate.' (from flagsmith.com/feature/experimentation-platform). However, in our simulation of 2,000 A/A experiments with 14 daily looks and an 8% base rate, a ship-at-95%-chance-to-win rule fired falsely in 19.60% of tests. Second Opinion's always-valid mSPRT sequential test kept false alarms strictly controlled at 1.80%."*
+> *"Flagsmith's documentation states: 'Unlike with p-values, you can check results as often as you like without inflating your error rate.' (from flagsmith.com/feature/experimentation-platform). However, in our simulation of 2,000 A/A experiments with 14 daily looks and an 8% base rate, a ship-at-95%-chance-to-win rule fired falsely in about 19-20% (varies slightly with Python version) of tests. Second Opinion's always-valid mSPRT sequential test kept false alarms strictly controlled to about 1-2%."*
 
 ---
 

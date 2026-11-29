@@ -146,7 +146,7 @@
         A read-only trust layer and deploy gate for self-hosted Flagsmith Experimentation. Re-checking stored event streams before winners are rolled out.
       </p>
       <div>
-        <a href="https://github.com/flagsmith/second-opinion" style="color:var(--primary); font-weight:600; text-decoration:none;">View on GitHub &rarr;</a>
+        <a href="https://github.com/ankit-cybertron/Second_Opinion" style="color:var(--primary); font-weight:600; text-decoration:none;">View on GitHub &rarr;</a>
       </div>
     </div>
 
@@ -292,7 +292,7 @@
             <span class="badge badge-yellow">HOLD (10)</span>
           </div>
           <div class="card-desc">
-            Continuous Monitoring (Peeking): A true A/A test checked daily. Mixture Sequential Probability Ratio Test (mSPRT) halts premature deployment.
+            Continuous Monitoring (Peeking): A true A/A test checked daily. Naive peeking causes false alarms in about 19-20% (varies slightly with Python version) of tests; mSPRT limits false alarms to about 1-2%.
           </div>
           <div class="comp-strip">
             <div class="comp-row"><span style="color:var(--muted)">Flagsmith:</span> <strong style="color:#f59e0b">Fluctuating Peak</strong></div>
