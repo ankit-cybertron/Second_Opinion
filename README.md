@@ -1,9 +1,11 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/wemakedevs_flagsmith_logo.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/wemakedevs_flagsmith_logo_light.svg">
-    <img src="docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="480"/>
-  </picture>
+  <img src="docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith" width="440"/>
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/flagsmith-second-opinion/">
+    <img src="docs/second_opinion_text_logo.png" alt="Second Opinion" width="380"/>
+  </a>
 </p>
 
 # Second Opinion
@@ -11,6 +13,8 @@
 > **A read-only trust layer and automated deploy gate for self-hosted Flagsmith Experimentation.**  
 > *Toggle Wars Track 03: Build on Open Source Flagsmith*
 
+[![PyPI version](https://img.shields.io/pypi/v/flagsmith-second-opinion.svg?color=blue)](https://pypi.org/project/flagsmith-second-opinion/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/flagsmith-second-opinion.svg)](https://pypi.org/project/flagsmith-second-opinion/)
 [![CI](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml/badge.svg)](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
@@ -105,20 +109,19 @@ Second Opinion:   DON'T SHIP (Exit 20)
 
 ## 30-Second Quickstart (Zero Setup Needed)
 
-Second Opinion includes 7 built-in test fixtures with planted traps so you can test it immediately without needing a database:
+Second Opinion is published on [PyPI](https://pypi.org/project/flagsmith-second-opinion/) and includes 7 built-in test fixtures with planted traps so you can test it immediately:
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/ankit-cybertron/Second_Opinion.git
-cd Second_Opinion
+# 1. Install directly via pip (available globally)
+pip install flagsmith-second-opinion
 
-# 2. Install
-pip install -e .
+# Optional: install with rich terminal UI, DuckDB, and HTML report generator
+pip install "flagsmith-second-opinion[full]"
 
-# 3. Catch Simpson's Paradox / Mobile harm (exits with code 20)
+# 2. Catch Simpson's Paradox / Mobile harm in under 0.3s (exits with code 20)
 so analyze --demo hidden-harm
 
-# 4. Generate an interactive visual HTML report
+# 3. Generate an interactive visual HTML report
 so analyze --demo hidden-harm --format html -o report.html
 open report.html
 ```
