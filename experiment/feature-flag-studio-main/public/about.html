@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About and Architecture · Second Opinion</title>
+<meta name="description" content="Why Second Opinion exists, its seven statistical checks and architecture.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.2 8 11 4.6-1.8 8-6 8-11V5z' fill='%2310b981'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="report.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.400 9.200 8 11 4.600-1.800 8-6 8-11V5l-8-3Z" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round"/><path d="m7.500 12 2.500 2.500L15 9.500" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="14.500" r="1.200" fill="#f59e0b"/></svg><span>Second Opinion</span><span class="badge">for Flagsmith</span></a>
+    <nav class="nav" aria-label="Pages"><a href="report.html">Report / Diagnostics</a><a href="help.html">How to Use</a><a href="about.html" aria-current="page">About &amp; Architecture</a></nav>
+    <div class="ext">
+      <a href="/" target="_blank" rel="noopener" title="Runs locally at localhost:5173">Live Simulator ↗</a>
+      <a href="https://pypi.org/project/flagsmith-second-opinion/" target="_blank" rel="noopener">PyPI (v0.1.2) ↗</a>
+      <a href="https://github.com/ankit-cybertron/Second_Opinion" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+<div class="page with-toc">
+<aside class="toc" aria-label="On this page">
+  <a href="#problem">The problem</a>
+  <a href="#stack">7-layer stack</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#track">Track 03</a>
+  <a href="#license">License</a>
+</aside>
+<main class="content">
+<p class="eyebrow">About and architecture</p>
+<h1>Why Second Opinion exists</h1>
+<p class="lede">A dashboard answers “did the primary metric go up?”. A release decision also has to ask who it went down for, what else moved, and whether you stopped too early.</p>
+
+<h2 id="problem">The problem: broken winners</h2>
+<p>Feature flags make experiments cheap, so teams run many and decide quickly. A result can be statistically positive on the one metric on screen and still be a bad release. These broken winners get through because the faster the loop, the less often anyone slices the data by hand.</p>
+<div class="grid">
+  <div class="card"><h3>1. Hidden segment harm</h3><p>The average rises while one group loses. In the demo, overall lift is <span class="t-pass">+13.3%</span> but mobile is <span class="t-fail">−16.2%</span>.</p><p class="small">Often called Simpson's paradox. Strictly, that term is for a trend that reverses when groups are combined; here the groups disagree with each other.</p></div>
+  <div class="card"><h3>2. Guardrail cannibalization</h3><p>The target metric is bought at the cost of another. In the demo, purchases are up <span class="t-pass">26.0%</span> and refund requests up <span class="t-fail">81.8%</span>.</p></div>
+  <div class="card"><h3>3. Daily peeking</h3><p>Checking every day and stopping at the first “95%” inflates false wins. In 2,000 simulated A/A tests, naive peeking declared a winner in <span class="t-fail">19.6%</span>; mSPRT raised a false alarm in <span class="t-pass">1.8%</span>.</p><p class="small">8% base rate, 500 users per arm per look; 14 naive looks, 20 mSPRT looks. Reproduce with <code>so calibrate --replicates 2000</code>.</p></div>
+</div>
+
+<h2 id="stack">The 7-layer statistical verification stack</h2>
+<p>Every layer runs on each analysis. The verdict then applies a fixed order of precedence.</p>
+<div class="stack"><div class="card"><h3><span class="lid">L1</span>Sample ratio: chi-squared goodness of fit</h3><p>Compares how many users landed in each variant with how many the configured weights predict. A large gap means assignment or tracking is broken, so no later number can be trusted.</p><div class="formula">χ² = Σ (observed − expected)² / expected        df = variants − 1</div><p class="small"><strong>Decision rule:</strong> p &lt; 0.001 blocks; p &lt; 0.01 warns.</p></div><div class="card"><h3><span class="lid">L2</span>Primary effect: chance to win and expected loss</h3><p>Each conversion rate gets a Beta posterior from a uniform prior. Chance to win is how often treatment beats control. Expected loss is how much conversion you give up, on average, if you ship it and it is worse. A z-test cross-checks the result.</p><div class="formula">rate ~ Beta(1 + conversions, 1 + non-conversions)
+chance to win = P(treatment &gt; control)
+expected loss = E[ max(control − treatment, 0) ]</div><p class="small"><strong>Decision rule:</strong> chance to win ≤ 5%, or a significant drop, vetoes. If the Bayesian and z-test answers disagree, warn and hold.</p></div><div class="card"><h3><span class="lid">L3</span>Guardrails: probability of unacceptable harm</h3><p>For each metric you must not damage, estimates the probability that it worsened by more than your tolerance.</p><div class="formula">P( relative worsening &gt; tolerance | data )</div><p class="small"><strong>Decision rule:</strong> ≥ 90% vetoes; ≥ 70% warns.</p></div><div class="card"><h3><span class="lid">L4</span>Segments: subgroup harm and FDR control</h3><p>Repeats the comparison inside each trait value, such as mobile and desktop, and checks that the trait mix is balanced between arms. Testing many segments inflates false discoveries, so Benjamini–Hochberg sorts the p-values and finds the largest rank k that passes its threshold.</p><div class="formula">largest k with  p(k) ≤ (k / m) · q        q = 0.10</div><p class="small"><strong>Decision rule:</strong> A segment with at least 200 users per arm vetoes if its lift is negative and either its 95% interval is below zero or chance to win ≤ 5%. In v0.1.2 the Benjamini–Hochberg flag is reported as evidence; it does not gate this veto. A mix imbalance with p &lt; 0.001 blocks.</p></div><div class="card"><h3><span class="lid">L5</span>Novelty decay: early versus later lift</h3><p>Compares the Day 1 effect with Days 2–3 for users observed long enough, to catch excitement about something new that fades.</p><p class="small"><strong>Decision rule:</strong> Veto when Day 1 chance to win ≥ 90% and the later chance to win is below 70% or the later lift is at most 5%.</p></div><div class="card"><h3><span class="lid">L6</span>Sequential stopping: mixture SPRT</h3><p>An ordinary p-value assumes you look once. The mixture sequential probability ratio test averages the likelihood ratio over plausible effect sizes, giving a p-value that stays valid however often you check (Johari et al., 2017). It uses a normal approximation.</p><div class="formula">V = 2σ² + nτ²
+Λ = √(2σ² / V) · exp( n²τ²δ² / (4σ²V) )
+p = min(1, 1 / Λ)
+
+δ: observed difference   n: per-arm sample size
+σ²: pooled variance      τ: 0.2 × baseline rate</div><p class="small"><strong>Decision rule:</strong> Safe to stop only when p ≤ 0.05 and expected loss ≤ 0.001. Otherwise HOLD.</p></div><div class="card"><h3><span class="lid">L7</span>Event data quality</h3><p>Lints the event stream for names that differ only by case or whitespace, duplicates, conversions without an exposure, and users who saw more than one variant.</p><p class="small"><strong>Decision rule:</strong> A casing mismatch, or more than 5% unmatched, duplicated or contaminated data, blocks and yields HOLD.</p></div></div>
+<h3>How layers become one verdict</h3>
+<div class="outcomes">
+  <div class="card"><p><span class="chip skip">1 · EXIT 30</span></p><p class="small">Too little data to judge</p></div>
+  <div class="card"><p><span class="chip fail">2 · EXIT 20</span></p><p class="small">Any veto or blocker (except an L7 blocker)</p></div>
+  <div class="card"><p><span class="chip warn">3 · EXIT 10</span></p><p class="small">Not safe to stop, estimators disagree, or L7 blocker</p></div>
+  <div class="card"><p><span class="chip pass">4 · EXIT 0</span></p><p class="small">Nothing above applies</p></div>
+</div>
+
+<h2 id="architecture">Architecture</h2>
+<div class="flow">
+  <div class="node"><strong>Self-hosted Flagsmith</strong><span>Multivariate flags; SDKs record exposures and conversion events</span></div>
+  <div class="arrow">↓ events</div>
+  <div class="node"><strong>Event source</strong><span>PostgreSQL events table (SELECT only) or a CSV file</span></div>
+  <div class="arrow">↓ per-variant aggregates</div>
+  <div class="node core"><strong>Seven checks</strong><span>L1 ratio · L2 effect · L3 guardrails · L4 segments · L5 novelty · L6 stopping · L7 data quality</span></div>
+  <div class="arrow">↓ check results</div>
+  <div class="node core"><strong>Verdict engine</strong><span>Deterministic rules; text, JSON, Markdown or HTML output</span></div>
+  <div class="arrow">↓ exit code</div>
+  <div class="node"><strong>CI/CD pipeline</strong><span>Ship, hold or block</span></div>
+</div>
+<div class="note caution"><p>In v0.1.2, CSV input supports the full set of checks. The PostgreSQL reader covers L1, L2, L3, L6, trait-mix balance in L4 and multi-variant contamination in L7. Segment harm (L4), novelty (L5) and the other L7 lint checks need data it does not yet load.</p></div>
+
+<h2 id="track">Track 03: Build on Open Source Flagsmith</h2>
+<p>Built for the WeMakeDevs Flagsmith Hackathon (“Toggle Wars”).</p>
+<ul>
+  <li><strong>Non-invasive:</strong> no changes to Flagsmith, no schema migrations, no database writes.</li>
+  <li><strong>Standalone:</strong> a Python CLI that runs beside a self-hosted deployment, whether Docker Compose or Kubernetes, wherever it can reach PostgreSQL.</li>
+  <li><strong>Checked against Flagsmith:</strong> the repository records its replica of Flagsmith's lift and chance-to-win calculation matching the live results API.</li>
+  <li><strong>Offline demo:</strong> seven synthetic fixtures with planted traps run without any server.</li>
+</ul>
+
+<h2 id="license">Open source and license</h2>
+<p>Released under the <a href="https://github.com/ankit-cybertron/Second_Opinion/blob/main/LICENSE">BSD-3-Clause license</a>. Copyright 2026 Ankit Kumar Tiwari.</p>
+<div class="grid">
+  <div class="card"><h3><a href="https://pypi.org/project/flagsmith-second-opinion/">PyPI ↗</a></h3><p class="small"><code>flagsmith-second-opinion</code> 0.1.1</p></div>
+  <div class="card"><h3><a href="https://github.com/ankit-cybertron/Second_Opinion">GitHub ↗</a></h3><p class="small">Source, fixtures and statistical methods</p></div>
+</div>
+</main>
+</div>
+<footer>Second Opinion v0.1.2 · BSD-3-Clause · <a href="https://github.com/ankit-cybertron/Second_Opinion">Source</a> · <a href="https://pypi.org/project/flagsmith-second-opinion/">PyPI</a></footer>
+<script src="site.js"></script>
+</body>
+</html>

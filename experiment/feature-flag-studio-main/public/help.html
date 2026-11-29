@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use · Second Opinion</title>
+<meta name="description" content="Quickstart, CLI commands, Flagsmith setup and CI/CD gate.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.2 8 11 4.6-1.8 8-6 8-11V5z' fill='%2310b981'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="report.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.400 9.200 8 11 4.600-1.800 8-6 8-11V5l-8-3Z" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round"/><path d="m7.500 12 2.500 2.500L15 9.500" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="14.500" r="1.200" fill="#f59e0b"/></svg><span>Second Opinion</span><span class="badge">for Flagsmith</span></a>
+    <nav class="nav" aria-label="Pages"><a href="report.html">Report / Diagnostics</a><a href="help.html" aria-current="page">How to Use</a><a href="about.html">About &amp; Architecture</a></nav>
+    <div class="ext">
+      <a href="/" target="_blank" rel="noopener" title="Runs locally at localhost:5173">Live Simulator ↗</a>
+      <a href="https://pypi.org/project/flagsmith-second-opinion/" target="_blank" rel="noopener">PyPI (v0.1.2) ↗</a>
+      <a href="https://github.com/ankit-cybertron/Second_Opinion" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+<div class="page with-toc">
+<aside class="toc" aria-label="On this page">
+  <a href="#quickstart">Quickstart</a>
+  <a href="#cli">CLI cheat sheet</a>
+  <a href="#exit-codes">Exit codes</a>
+  <a href="#flagsmith">Self-hosted Flagsmith</a>
+  <a href="#cicd">CI/CD gate</a>
+</aside>
+<main class="content">
+<p class="eyebrow">How to use</p>
+<h1>From install to deploy gate</h1>
+<p class="lede">Try the built-in fixtures first. They need no Flagsmith server and no database. Requires Python 3.10 or newer.</p>
+
+<h2 id="quickstart">Quickstart</h2>
+<h3>1. Install</h3>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c1">Copy</button></div><pre><code id="c1">pip install flagsmith-second-opinion</code></pre></div>
+<p>Or with the optional extras (NumPy, SciPy and others):</p>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c2">Copy</button></div><pre><code id="c2">pip install "flagsmith-second-opinion[full]"</code></pre></div>
+<h3>2. Run a built-in demo</h3>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c3">Copy</button></div><pre><code id="c3">so analyze --demo hidden-harm</code></pre></div>
+<p>It finishes in a couple of seconds and <strong>exits with code 20</strong>. That is the correct result, not a crash.</p>
+<div class="code"><div class="code-head"><span>output (excerpt)</span><button type="button" class="copy" data-target="c4">Copy</button></div><pre><code id="c4">checkout_button   environment: Development   24,000 identities
+Flagsmith:        Winning, 99.7% chance to win, +13.3% lift
+Second Opinion:   DON'T SHIP (Exit 20)</code></pre></div>
+<h3>3. Generate an HTML report</h3>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c5">Copy</button></div><pre><code id="c5">so analyze --demo hidden-harm --format html -o so-report.html</code></pre></div>
+<p class="small">The file name <code>so-report.html</code> avoids overwriting the <code>report.html</code> page of these docs.</p>
+<h3>Demo scenarios</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Planted problem</th><th>Verdict</th><th>Exit</th></tr></thead><tbody><tr><td><code>honest-win</code></td><td>None. A real lift</td><td><span class="chip pass">SHIP</span></td><td>0</td></tr><tr><td><code>hidden-harm</code></td><td>Mobile segment harmed</td><td><span class="chip fail">DON'T SHIP</span></td><td>20</td></tr><tr><td><code>guardrail</code></td><td>Refund requests spike</td><td><span class="chip fail">DON'T SHIP</span></td><td>20</td></tr><tr><td><code>novelty</code></td><td>Day 1 lift fades</td><td><span class="chip fail">DON'T SHIP</span></td><td>20</td></tr><tr><td><code>srm</code></td><td>70/30 split on a 50/50 flag</td><td><span class="chip fail">DON'T SHIP</span></td><td>20</td></tr><tr><td><code>dirty-events</code></td><td>Event name casing mismatch</td><td><span class="chip warn">HOLD</span></td><td>10</td></tr><tr><td><code>peeking-aa</code></td><td>A/A test, no real effect</td><td><span class="chip warn">HOLD</span></td><td>10</td></tr></tbody></table></div>
+
+<h2 id="cli">CLI command cheat sheet</h2>
+<h3>Analyze an experiment (all 7 layers)</h3>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c6">Copy</button></div><pre><code id="c6">so analyze checkout_button --config second-opinion.yml</code></pre></div>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c7">Copy</button></div><pre><code id="c7">so analyze --all</code></pre></div>
+<h3>Gate a deploy</h3>
+<p>There is no separate <code>so gate</code> command. <code>so analyze</code> is the gate: read its exit code.</p>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c8">Copy</button></div><pre><code id="c8">so analyze checkout_button
+echo "exit code: $?"</code></pre></div>
+<h3>Choose an output format</h3>
+<p><code>text</code> (default), <code>json</code>, <code>md</code> or <code>html</code>.</p>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c9">Copy</button></div><pre><code id="c9">so analyze --demo hidden-harm --format json -o verdict.json</code></pre></div>
+<h3>Generate synthetic test fixtures</h3>
+<p>Writes CSV files into <code>./fixtures/</code>. If that file exists, <code>--demo</code> reads it in place of its cached copy.</p>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c10">Copy</button></div><pre><code id="c10">so sim run hidden-harm
+so sim all</code></pre></div>
+<h3>Calibrate false positive rates</h3>
+<p>The default is 200 simulated A/A experiments. Pass 2,000 for the published figures.</p>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c11">Copy</button></div><pre><code id="c11">so calibrate --replicates 2000</code></pre></div>
+<h3>Other commands</h3>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>so init</code></td><td>Writes a starter <code>second-opinion.yml</code> (<code>--force</code> overwrites)</td></tr><tr><td><code>so inspect</code></td><td>Prints the configured source, API URL and experiments. It does not test the connection</td></tr><tr><td><code>so report --demo hidden-harm -o so-report.html</code></td><td>Shortcut for HTML output</td></tr><tr><td><code>so branch-run --simulate</code></td><td>Simulated A/B run between a main and a feature build</td></tr></tbody></table></div>
+
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table-wrap"><table><thead><tr><th>Exit</th><th>Verdict</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td><span class="chip pass">SHIP</span></td><td>No veto or blocker, and safe to stop</td></tr><tr><td>10</td><td><span class="chip warn">HOLD</span></td><td>Keep the experiment running, or fix data quality</td></tr><tr><td>20</td><td><span class="chip fail">DON'T SHIP</span></td><td>At least one veto or blocker</td></tr><tr><td>30</td><td><span class="chip skip">INSUFFICIENT DATA</span></td><td>Fewer than two arms, or an arm below 50 identities or 5 conversions</td></tr><tr><td>2</td><td><span class="chip skip">USAGE ERROR</span></td><td>For example, an unknown demo name or no feature given</td></tr></tbody></table></div>
+
+<h2 id="flagsmith">Self-hosted Flagsmith integration</h2>
+<div class="note caution">
+<p><strong class="t-warn">Known limitation in v0.1.2: live PostgreSQL runs do not detect segment harm or novelty decay.</strong></p>
+<p>The PostgreSQL reader does not load per-segment conversions or time windows. With the <code>hidden-harm</code> events loaded into PostgreSQL 16,
+the result was <strong>HOLD (exit 10)</strong> with “No subgroup harm detected”, while the CSV demo gives DON'T SHIP (exit 20).
+Do not rely on a live database run to catch these two traps.</p>
+</div>
+<h3>Connect to the events table</h3>
+<p>Install the PostgreSQL driver, which neither install option above includes:</p>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c12">Copy</button></div><pre><code id="c12">pip install "psycopg[binary]"</code></pre></div>
+<p>Set the connection string as <code>source</code> in <code>second-opinion.yml</code>. Events are read from
+<code>experimentation_sdkexperimentationevent</code>.</p>
+<div class="code"><div class="code-head"><span>second-opinion.yml</span><button type="button" class="copy" data-target="c13">Copy</button></div><pre><code id="c13"># second-opinion.yml
+source: postgresql://so_reader:CHANGE_ME@localhost:5432/flagsmith
+
+experiments:
+  checkout_button:
+    environment: Development   # must match environment_key in the events table
+    primary:
+      event: purchase
+    guardrails:
+      - event: refund_requested
+        direction: down        # lower is better
+        tolerance: 0.10
+    segments:
+      - platform
+      - plan
+    expected_split:
+      control: 0.5
+      treatment: 0.5</code></pre></div>
+<h3>Keeping the URL in <code>SO_DATABASE_URL</code></h3>
+<p>The v0.1.2 CLI does <strong>not</strong> read <code>SO_DATABASE_URL</code> by itself. To keep credentials out of the repository,
+write the variable into a temporary config before running:</p>
+<div class="code"><div class="code-head"><span>bash</span><button type="button" class="copy" data-target="c14">Copy</button></div><pre><code id="c14">export SO_DATABASE_URL="postgresql://flagsmith:flagsmith@localhost:5432/flagsmith"
+
+python - &lt;&lt;'PY'
+import os, yaml
+cfg = yaml.safe_load(open("second-opinion.yml"))
+cfg["source"] = os.environ["SO_DATABASE_URL"]
+yaml.safe_dump(cfg, open("so.local.yml", "w"))
+PY
+
+so analyze checkout_button --config so.local.yml</code></pre></div>
+<h3>Flagsmith REST API</h3>
+<p>There are no <code>--flagsmith-url</code> or <code>--api-key</code> flags. The config file accepts an API URL and the name of the
+variable holding the key:</p>
+<div class="code"><div class="code-head"><span>second-opinion.yml</span><button type="button" class="copy" data-target="c15">Copy</button></div><pre><code id="c15">flagsmith:
+  api_url: http://localhost:8000
+  api_key_env: FLAGSMITH_API_KEY</code></pre></div>
+<p>The package includes a read-only API client, but <code>so analyze</code> does not call it yet. The “Flagsmith” line in a verdict is
+recomputed locally from the event counts.</p>
+<h3>Read-only by design</h3>
+<div class="note">
+<p>Second Opinion's PostgreSQL reader issues <code>SELECT</code> queries only. It runs no migrations and writes nothing to your database.
+To have the database enforce that, connect with a role that can only read:</p>
+<div class="code"><div class="code-head"><span>sql</span><button type="button" class="copy" data-target="c16">Copy</button></div><pre><code id="c16">CREATE ROLE so_reader LOGIN PASSWORD 'CHANGE_ME';
+GRANT CONNECT ON DATABASE flagsmith TO so_reader;
+GRANT USAGE ON SCHEMA public TO so_reader;
+GRANT SELECT ON public.experimentation_sdkexperimentationevent TO so_reader;</code></pre></div>
+</div>
+
+<h2 id="cicd">CI/CD integration</h2>
+<p>Save this as <code>.github/workflows/experiment-gate.yml</code>. Commit <code>second-opinion.yml</code> without real credentials and add
+a repository secret named <code>SO_DATABASE_URL</code>.</p>
+<div class="code"><div class="code-head"><span>.github/workflows/experiment-gate.yml</span><button type="button" class="copy" data-target="c17">Copy</button></div><pre><code id="c17">name: experiment-gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest   # the runner must be able to reach your database
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Second Opinion
+        run: pip install "flagsmith-second-opinion[full]==0.1.1" "psycopg[binary]"
+
+      - name: Add the database URL to the config
+        env:
+          SO_DATABASE_URL: ${{ secrets.SO_DATABASE_URL }}
+        run: |
+          python - &lt;&lt;'PY'
+          import os, yaml
+          cfg = yaml.safe_load(open("second-opinion.yml"))
+          cfg["source"] = os.environ["SO_DATABASE_URL"]
+          yaml.safe_dump(cfg, open("so.ci.yml", "w"))
+          PY
+
+      - name: Run the experiment gate
+        run: |
+          code=0
+          so analyze checkout_button --config so.ci.yml --format md &gt; verdict.md || code=$?
+          cat verdict.md &gt;&gt; "$GITHUB_STEP_SUMMARY"
+          case "$code" in
+            0)  echo "SHIP" ;;
+            10) echo "::warning::HOLD: not enough evidence yet" ;;
+            20) echo "::error::DON'T SHIP"; exit 20 ;;
+            *)  echo "::error::Gate could not evaluate (exit $code)"; exit "$code" ;;
+          esac</code></pre></div>
+<div class="note">
+<p>To actually block merges, mark the <code>gate</code> job as a <strong>required status check</strong> in your branch protection rules.
+Exit 20 fails the job. Exit 10 passes with a warning. Errors and insufficient data also fail, so a broken gate never approves a merge.</p>
+</div>
+<p class="small">The PostgreSQL limitation above applies in CI too.</p>
+</main>
+</div>
+<footer>Second Opinion v0.1.2 · BSD-3-Clause · <a href="https://github.com/ankit-cybertron/Second_Opinion">Source</a> · <a href="https://pypi.org/project/flagsmith-second-opinion/">PyPI</a></footer>
+<script src="site.js"></script>
+</body>
+</html>

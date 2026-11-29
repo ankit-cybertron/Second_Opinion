@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, FileText, HelpCircle, Info } from "lucide-react";
 import { CurrentVersionCard } from "@/components/second-opinion/CurrentVersionCard";
 import { InspectorDrawer } from "@/components/second-opinion/InspectorDrawer";
 import { LayerTimeline } from "@/components/second-opinion/LayerTimeline";
@@ -114,9 +114,44 @@ function Index() {
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-md bg-(image:--gradient-primary)"><ShieldCheck className="h-4 w-4 text-primary-foreground" /></div>
             <span className="font-bold">Second Opinion</span>
-            <span className="hidden truncate text-sm text-muted-foreground md:inline">· Your dashboard says <span className="text-gradient font-semibold">ship it</span>. Get a second opinion.</span>
+            <span className="hidden truncate text-sm text-muted-foreground lg:inline">· Your dashboard says <span className="text-gradient font-semibold">ship it</span>. Get a second opinion.</span>
           </div>
-          <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] text-accent">for Flagsmith</span>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <a
+              href="/report.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-card hover:text-foreground"
+              title="View full diagnostics report"
+            >
+              <FileText className="h-3.5 w-3.5 text-accent" />
+              <span>Report</span>
+            </a>
+            <a
+              href="/help.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-card hover:text-foreground"
+              title="How to Use & CLI guide"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-accent" />
+              <span className="hidden xs:inline">How to Use</span>
+              <span className="xs:hidden">Help</span>
+            </a>
+            <a
+              href="/about.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-card hover:text-foreground"
+              title="About & 7-layer verification architecture"
+            >
+              <Info className="h-3.5 w-3.5 text-accent" />
+              <span>About &amp; Math</span>
+            </a>
+            <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] text-accent">
+              for Flagsmith
+            </span>
+          </div>
         </div>
       </header>
 
