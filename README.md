@@ -34,22 +34,41 @@ Second Opinion:   DON'T SHIP (Exit 20)
 
 ---
 
-## ⚡ 30-Second Quickstart (Zero Flagsmith Setup Needed)
+## 🚀 Setup Steps & Installation Guide
 
+Second Opinion provides two setup options: **Zero-Dependency Quickstart** (evaluate immediately in 15 seconds) or **Self-Hosted Docker Compose** (attach directly to Flagsmith).
+
+### Path A: 30-Second Quickstart (Zero Flagsmith Setup Needed)
 Second Opinion includes 7 frozen golden fixtures with planted traps so you can test it immediately without needing a database:
 
 ```bash
-# 1. Clone and install
+# 1. Clone the repository
 git clone https://github.com/ankit-cybertron/Second_Opinion.git
 cd Second_Opinion
+
+# 2. Install in editable mode
 pip install -e .
 
-# 2. Catch Simpson's Paradox / mobile harm (exits with code 20)
+# 3. Catch Simpson's Paradox / mobile harm (exits with code 20)
 so analyze --demo hidden-harm
 
-# 3. Output interactive HTML report with inline SVG forest plot
+# 4. Output an interactive HTML report with inline SVG forest plot
 so analyze --demo hidden-harm --format html -o report.html
 open report.html
+```
+
+### Path B: Self-Hosted Docker Compose Integration
+Attaches directly to your self-hosted Flagsmith stack as a non-invasive trust layer (the tool only reads):
+
+```bash
+# 1. Start Flagsmith with the Second Opinion overlay
+docker compose -f docker-compose.flagsmith.yml -f docker-compose.second-opinion.yml up -d
+
+# 2. Generate configuration
+so init
+
+# 3. Run automated analysis on all active experiments
+docker compose -f docker-compose.flagsmith.yml -f docker-compose.second-opinion.yml run second-opinion analyze --all
 ```
 
 ---
@@ -66,20 +85,6 @@ Here is what happens when experiments with real-world flaws are evaluated by Fla
 
 ---
 
-## 🐳 Self-Hosted Docker Compose Overlay Quickstart
-
-Attaches directly to your self-hosted Flagsmith stack as a non-invasive layer (the tool only reads):
-
-```bash
-# 1. Start Flagsmith with the Second Opinion overlay
-docker compose -f docker-compose.flagsmith.yml -f docker-compose.second-opinion.yml up -d
-
-# 2. Run automated analysis on all active experiments
-docker compose -f docker-compose.flagsmith.yml -f docker-compose.second-opinion.yml run second-opinion analyze --all
-```
-
----
-
 ## 🔬 How the Demo Data Was Made
 
 All seven demo scenarios were verified against a live, self-hosted Flagsmith instance:
@@ -90,12 +95,14 @@ All seven demo scenarios were verified against a live, self-hosted Flagsmith ins
 
 ---
 
-## 🏗️ How Flagsmith is Used
+## 🏗️ How Flagsmith Was Incorporated
 
-Second Opinion is purpose-built to sit natively on top of self-hosted Flagsmith:
-1. **PostgreSQL Event Storage**: Directly queries `experimentation_sdkexperimentationevent` written by Flagsmith SDKs, evaluating exposures (`$flag_exposure`), post-exposure conversions, traits, and metadata.
-2. **Flagsmith Management API**: Queries `/api/v1/environments/` and `/api/v1/features/` to discover experiment configurations, multivariate variations, and baseline control keys.
-3. **Delta Method Replica Reconciliation**: Independently reproduces Flagsmith's `api/experimentation/stats.py` delta method within $10^{-6}$ for cross-validation before executing our independent Bayesian Beta-Binomial, mSPRT, and Benjamini-Hochberg tests.
+Second Opinion is purpose-built to sit natively on top of self-hosted Flagsmith, mapping directly to Flagsmith's four experimentation rounds:
+
+1. **Multivariate Flags (Round 1)**: Second Opinion connects to the Flagsmith Management API (`GET /api/v1/environments/<key>/features/`) to discover active flags, multivariate variations (control vs. treatment), and baseline keys.
+2. **Success Metrics & Events (Round 2)**: Reads the PostgreSQL event table (`experimentation_sdkexperimentationevent`) populated by Flagsmith SDKs. It tracks both primary conversion events (e.g., `purchase`) and secondary guardrails (e.g., `refund_requested`).
+3. **Traffic Splitting & Exposures (Round 3)**: Audits `$flag_exposure` events emitted by Flagsmith's SDKs, checking for Sample Ratio Mismatch (SRM) to ensure the 50/50 or custom split was executed without tracking bias.
+4. **Experiment Results & CI Deploy Gate (Round 4)**: Flagsmith computes delta-method Bayesian win probabilities. Second Opinion replicates this calculation to $< 10^{-6}$, and then runs 7 automated integrity checks (subgroup harm, peeking, guardrails, novelty) to output a definitive CI exit code (`Exit 20 VETO` or `Exit 0 SHIP`).
 
 ---
 
