@@ -3,7 +3,7 @@
 > **A read-only trust layer and deploy gate for self-hosted Flagsmith Experimentation.**  
 > *Toggle Wars Track 03: Build on Open Source Flagsmith*
 
-[![CI](https://github.com/flagsmith/second-opinion/actions/workflows/ci.yml/badge.svg)](https://github.com/flagsmith/second-opinion/actions/workflows/ci.yml)
+[![CI](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml/badge.svg)](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 
@@ -27,7 +27,7 @@ Second Opinion:   DON'T SHIP (Exit 20)
   VETO  VETO: Credible harm detected in subgroup: Segment 'platform=mobile': lift -16.2%, 95% interval (-26.4%, -4.5%), 6000 identities/arm
   info  Variant 'treatment' not safe to stop (mSPRT p=0.0716 > 0.05).
   ok    Sample ratio matches expected split (chi2=0.00, df=1, p=1.0000).
-  ok    Variant 'treatment' demonstrates solid win: chance to win 99.8%, frequentist p=0.0030, lift +13.3%.
+  ok    Second Opinion's Bayesian estimate: chance to win 99.8%, frequentist p=0.0030, lift +13.3%.
   ok    No guardrail metrics configured.
   ok    Event data quality verified: clean schemas, zero naming anomalies, high integrity.
 ```
@@ -62,7 +62,7 @@ Here is what happens when experiments with real-world flaws are evaluated by Fla
 | :--- | :--- | :--- | :--- |
 | **1. Subgroup Harm (`hidden-harm`)**<br>*Simpson's Paradox* | **Winning, 99.7% chance to win**, **+13.3% lift**.<br>The dashboard looks green and invites rollout. | **VETO (C4)**: Segment `platform=mobile` shows a credible **-16.2%** drop (95% CI: `[-26.4%, -4.5%]`) across 6,000 users/arm. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Protects mobile revenue from aggregate illusion. |
 | **2. Guardrail Regression (`guardrail`)**<br>*Unintended side effect* | **Winning, 99.5% chance to win**, **+26.0% lift** on purchases. | **VETO (C3)**: Refund requests spiked **+81.8%**; posterior probability of harm $> 10\%$ is **99.9%**. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Halts rollouts that increase churn or cost. |
-| **3. Continuous Peeking (`peeking-aa`)**<br>*Premature false wins* | **Claims 95%+ win** intermittently during daily checks.<br>*(FAQ claims checking often does not inflate error rate)* | **HOLD (C6)**: Johari et al. mSPRT always-valid $p$-value ($p=1.000$) prevents false stops. | 🟡 **`HOLD` (Exit 10)**<br>Suppresses the 20.15% naive false win rate. |
+| **3. Continuous Peeking (`peeking-aa`)**<br>*Premature false wins* | **Claims 95%+ win** intermittently during daily checks.<br>*(FAQ claims checking often does not inflate error rate)* | **HOLD (C6)**: Johari et al. mSPRT always-valid $p$-value ($p=1.000$) prevents false stops. | 🟡 **`HOLD` (Exit 10)**<br>Suppresses the 19.60% naive false win rate. |
 
 ---
 
@@ -177,13 +177,13 @@ From `scripts/validate.py` (2,000 A/A Monte Carlo simulations):
 
 ```text
 Results across 2,000 A/A replicates:
-  Naive peeking false win rate (14 daily looks):  20.15% (Severe false positive inflation)
-  Second Opinion mSPRT false alarm rate (20 looks): 1.70% (Strictly <= 5.0%)
+  Naive peeking false win rate (14 daily looks):  19.60% (Severe false positive inflation)
+  Second Opinion mSPRT false alarm rate (20 looks): 1.80% (Strictly <= 5.0%)
   Full Engine false SHIP rate (completed tests):    0.15% (Strictly <= 5.0%)
   Statistical power detection (8% -> 10%, 8k/arm): 91.00% (High sensitivity)
 ```
 
-Flagsmith's documentation states: *"Unlike with p-values, you can check results as often as you like without inflating your error rate."* (`https://www.flagsmith.com/feature/experimentation-platform`). In our empirical simulation (14 daily looks, 500 identities/arm/day, 8% base rate), a naive ship-at-95%-chance-to-win rule fired falsely in **20.15%** of A/A tests. Second Opinion’s always-valid mSPRT prevents these false rollouts.
+Flagsmith's documentation states: *"Unlike with p-values, you can check results as often as you like without inflating your error rate."* (`https://www.flagsmith.com/feature/experimentation-platform`). In our empirical simulation (14 daily looks, 500 identities/arm/day, 8% base rate), a naive ship-at-95%-chance-to-win rule fired falsely in **19.60%** of A/A tests. Second Opinion’s always-valid mSPRT prevents these false rollouts.
 
 ---
 

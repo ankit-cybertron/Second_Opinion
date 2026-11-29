@@ -2,6 +2,8 @@ name: Experiment Deploy Gate
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -15,5 +17,6 @@ jobs:
       - name: Evaluate Rollout Trust Gate
         uses: ./
         with:
-          demo: 'hidden-harm'
+          demo: 'honest-win'
           fail-on: 'dont-ship'
+

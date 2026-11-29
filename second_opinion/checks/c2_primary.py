@@ -114,7 +114,7 @@ def check_primary_effect(
         if bayes_win and freq_win:
             any_win = True
             messages.append(
-                f"Variant '{trt_v}' demonstrates solid win: chance to win {bayes_res.chance_to_win*100:.1f}%, frequentist p={freq_res.p_value:.4f}, lift +{bayes_res.relative_lift*100:.1f}%."
+                f"Second Opinion's Bayesian estimate: chance to win {bayes_res.chance_to_win*100:.1f}%, frequentist p={freq_res.p_value:.4f}, lift +{bayes_res.relative_lift*100:.1f}%."
             )
         elif bayes_win != freq_win:
             disagreements.append(trt_v)

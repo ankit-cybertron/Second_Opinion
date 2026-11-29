@@ -73,7 +73,7 @@ All experiment screens correspond to live experiments running in the local self-
 | **Scenario** | CI Gate & Statistical Calibration (`scripts/validate.py`) |
 | **URL / Tool** | GitHub Action Pull Request check + Terminal: `so calibrate --replicates 2000` |
 | **Page View** | PR Check run failing with Exit Code 20 + Calibration statistics printout |
-| **What Must Be Visible** | 1. Pull Request gate: `Second Opinion Gate - FAILED (exit 20)` blocking merge<br>2. Calibration summary: Naive peeking false win rate = 20.15% (14 daily looks)<br>3. Second Opinion mSPRT false alarm rate = 1.70% (20 looks)<br>4. Full engine false SHIP rate = 0.15%. |
+| **What Must Be Visible** | 1. Pull Request gate: `Second Opinion Gate - FAILED (exit 20)` blocking merge<br>2. Calibration summary: Naive peeking false win rate = 19.60% (14 daily looks)<br>3. Second Opinion mSPRT false alarm rate = 1.80% (20 looks)<br>4. Full engine false SHIP rate = 0.15%. |
 | **Narrative Purpose** | Highlights automated pipeline governance and rigorous mathematical proof against peeking. |
 
 ---

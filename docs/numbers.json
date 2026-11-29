@@ -99,9 +99,9 @@
     "base_rate_percent": 8.0,
     "identities_per_arm_day": 500,
     "naive_looks": 14,
-    "naive_false_win_percent": 20.15,
+    "naive_false_win_percent": 19.6,
     "msprt_looks": 20,
-    "msprt_false_alarm_percent": 1.7,
+    "msprt_false_alarm_percent": 1.8,
     "full_engine_false_ship_percent": 0.15,
     "power_8k_detection_percent": 91.0,
     "power_5k_detection_percent": 99.0
