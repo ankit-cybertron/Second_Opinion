@@ -36,3 +36,10 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Node / Frontend artifacts
+node_modules/
+.output/
+.wrangler/
+.nitro/
+
