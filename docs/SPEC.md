@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # SPEC — contracts to build against
 
 ## Data model (events table; Postgres first, ClickHouse/CSV/DuckDB behind one interface)

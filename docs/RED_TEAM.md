@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # 🛡️ Red-Team Claims Audit
 
 Every technical, statistical, and operational claim in `README.md` and `docs/demo_video_script.md` was subjected to adversarial red-team examination. Any unsupported or ambiguous claim was either tightened, backed by reproducible terminal commands, or scoped with explicit limitations.

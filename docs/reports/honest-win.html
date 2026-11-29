@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>Second Opinion: checkout_button</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="../logo.svg">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -63,7 +64,10 @@
       <div style="font-size:20px; font-weight:700; color:#38bdf8; display:flex; align-items:center; gap:8px;">
         🛡️ Second Opinion
       </div>
-      <div style="color:#94a3b8; font-size:13px;">Toggle Wars Track 03 Project</div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="color:#94a3b8; font-size:13px;">Toggle Wars Track 03</span>
+        <a href="../index.html" title="Back to Scenarios Dashboard"><img src="../wemakedevs_flagsmith_logo.svg" alt="WeMakeDevs x Flagsmith Experiment" style="height: 30px; width: auto; vertical-align: middle;"></a>
+      </div>
     </div>
 
     <!-- Hero Verdict Banner -->
@@ -124,9 +128,9 @@
       <div style="background:#1e293b; border-left:4px solid #22c55e; border-radius:6px; padding:16px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-weight:600; font-size:15px; color:#f8fafc;"><span style="color:#94a3b8; margin-right:8px;">C1</span>Sample Ratio Mismatch</div><span style="background:#22c55e22; color:#22c55e; border:1px solid #22c55e; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;">PASS</span></div><div style="color:#cbd5e1; font-size:13px; line-height:1.5;">Sample ratio matches expected split (chi2=0.00, df=1, p=1.0000).</div></div><div style="background:#1e293b; border-left:4px solid #22c55e; border-radius:6px; padding:16px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-weight:600; font-size:15px; color:#f8fafc;"><span style="color:#94a3b8; margin-right:8px;">C2</span>Primary Effect</div><span style="background:#22c55e22; color:#22c55e; border:1px solid #22c55e; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;">PASS</span></div><div style="color:#cbd5e1; font-size:13px; line-height:1.5;">Second Opinion&#x27;s Bayesian estimate: chance to win 100.0%, frequentist p=0.0000, lift +29.9%.</div></div><div style="background:#1e293b; border-left:4px solid #22c55e; border-radius:6px; padding:16px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-weight:600; font-size:15px; color:#f8fafc;"><span style="color:#94a3b8; margin-right:8px;">C3</span>Guardrail Protection</div><span style="background:#22c55e22; color:#22c55e; border:1px solid #22c55e; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;">PASS</span></div><div style="color:#cbd5e1; font-size:13px; line-height:1.5;">All guardrail metrics remain safely within allowed tolerance bounds.</div></div><div style="background:#1e293b; border-left:4px solid #22c55e; border-radius:6px; padding:16px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-weight:600; font-size:15px; color:#f8fafc;"><span style="color:#94a3b8; margin-right:8px;">C4</span>Subgroup &amp; Segment Harm</div><span style="background:#22c55e22; color:#22c55e; border:1px solid #22c55e; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;">PASS</span></div><div style="color:#cbd5e1; font-size:13px; line-height:1.5;">No subgroup harm detected; trait mix is balanced across arms.</div></div><div style="background:#1e293b; border-left:4px solid #94a3b8; border-radius:6px; padding:16px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-weight:600; font-size:15px; color:#f8fafc;"><span style="color:#94a3b8; margin-right:8px;">C5</span>Novelty Decay</div><span style="background:#94a3b822; color:#94a3b8; border:1px solid #94a3b8; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;">SKIPPED</span></div><div style="color:#cbd5e1; font-size:13px; line-height:1.5;">Insufficient identities observed &gt;= 72h (0 &lt; 100) to evaluate novelty decay.</div></div><div style="background:#1e293b; border-left:4px solid #22c55e; border-radius:6px; padding:16px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-weight:600; font-size:15px; color:#f8fafc;"><span style="color:#94a3b8; margin-right:8px;">C6</span>Sequential Stopping</div><span style="background:#22c55e22; color:#22c55e; border:1px solid #22c55e; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;">PASS</span></div><div style="color:#cbd5e1; font-size:13px; line-height:1.5;">Variant &#x27;treatment&#x27; is safe to stop (mSPRT p=0.0000 &lt;= 0.05).</div></div><div style="background:#1e293b; border-left:4px solid #22c55e; border-radius:6px; padding:16px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-weight:600; font-size:15px; color:#f8fafc;"><span style="color:#94a3b8; margin-right:8px;">C7</span>Event Data Quality</div><span style="background:#22c55e22; color:#22c55e; border:1px solid #22c55e; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700;">PASS</span></div><div style="color:#cbd5e1; font-size:13px; line-height:1.5;">Event data quality verified: clean schemas, zero naming anomalies, high integrity.</div></div>
     </div>
 
-    <div class="footer">
+    <div class="footer" style="display:flex; flex-direction:column; align-items:center; gap:8px;"><img src="../wemakedevs_flagsmith_logo.svg" alt="WeMakeDevs x Flagsmith Experiment" style="height: 28px; width: auto; opacity: 0.8;"><div>
       Data Hash: <code>05bfc81f1172694acedf0c53b76e8e5c4622f970ede2b250913fd4599cbee55d</code> &nbsp;|&nbsp; Second Opinion v0.1.0 • Built on Open Source Flagsmith
-    </div>
+    </div></div>
   </div>
 </body>
 </html>

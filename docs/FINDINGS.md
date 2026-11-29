@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # Findings: Real Flagsmith Exploration & Gate Results (G1 - G11)
 
 Conducted against official Flagsmith local stack (`docker compose -f docker-compose.flagsmith.yml up -d`).

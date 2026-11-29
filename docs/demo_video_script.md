@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # 🎬 Second Opinion — 3-Minute Demo Video Script
 
 *Toggle Wars Track 03: Build on Open Source Flagsmith*  

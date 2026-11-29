@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # Executive Summary: Second Opinion
 
 ## What the Business Is and Who It Is For

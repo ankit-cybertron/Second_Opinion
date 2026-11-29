@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # Second Opinion: One-Page Investment & Partner Memo
 
 ## The Problem

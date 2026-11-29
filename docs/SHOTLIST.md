@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # 📹 Second Opinion — Dashboard Capture Shotlist
 
 This document details the exact live Flagsmith and Second Opinion screens to capture for the 3-minute video submission, in chronological order according to `docs/demo_video_script.md`.

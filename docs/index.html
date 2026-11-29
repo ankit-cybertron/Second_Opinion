@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Second Opinion • Live Scenarios Dashboard</title>
+  <title>Second Opinion • Live Scenarios &amp; Interactive Simulator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
   <style>
     :root {
       --bg: #0b0f19;
@@ -35,7 +36,7 @@
     }
     .header {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 30px;
     }
     .badge {
       display: inline-block;
@@ -53,8 +54,179 @@
     .badge-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow); }
 
     h1 { font-size: 38px; font-weight: 800; margin: 0 0 10px 0; color: #fff; }
-    p.subtitle { font-size: 17px; color: var(--muted); max-width: 750px; margin: 0 auto 20px auto; line-height: 1.5; }
+    p.subtitle { font-size: 16px; color: var(--muted); max-width: 780px; margin: 0 auto 20px auto; line-height: 1.5; }
 
+    /* Interactive Simulator Box */
+    .simulator-card {
+      background: #111827;
+      border: 1px solid #2563eb55;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 36px;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    .sim-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .branch-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    select.branch-select {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 14px;
+      font-family: inherit;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      outline: none;
+    }
+    select.branch-select:focus {
+      border-color: var(--primary);
+    }
+    .btn-run {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-run:hover { background: #0369a1; transform: translateY(-1px); }
+    .btn-run:active { transform: translateY(0); }
+
+    /* Pipeline Status Bar */
+    .pipeline-bar {
+      display: flex;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border: 1px solid #1e293b;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .pipeline-step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+    .pipeline-step.active { color: #fff; font-weight: 600; }
+    .pipeline-step.pass { color: var(--green); }
+    .pipeline-step.fail { color: var(--red); }
+    .pipeline-step.warn { color: var(--yellow); }
+
+    /* Expanding Tree Diagram */
+    .tree-container {
+      background: #0b0f19;
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #1e293b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .tree-node {
+      margin-left: 20px;
+      position: relative;
+      padding: 6px 0;
+    }
+    .tree-node::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -14px;
+      bottom: 50%;
+      width: 12px;
+      border-left: 1px dashed #334155;
+      border-bottom: 1px dashed #334155;
+    }
+    .tree-root {
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .node-header {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .node-header:hover {
+      background: #1e293b;
+    }
+    .node-children {
+      margin-left: 16px;
+      border-left: 1px dashed #334155;
+      padding-left: 12px;
+      margin-top: 4px;
+    }
+    .node-tag {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .tag-pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+    .tag-fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+    .tag-warn { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow); }
+    .error-box {
+      margin-top: 6px;
+      padding: 10px 14px;
+      background: #7f1d1d22;
+      border-left: 3px solid var(--red);
+      border-radius: 4px;
+      color: #fca5a5;
+      font-size: 12px;
+    }
+    .success-box {
+      margin-top: 6px;
+      padding: 10px 14px;
+      background: #14532d22;
+      border-left: 3px solid var(--green);
+      border-radius: 4px;
+      color: #86efac;
+      font-size: 12px;
+    }
+    .warn-box {
+      margin-top: 6px;
+      padding: 10px 14px;
+      background: #713f1222;
+      border-left: 3px solid var(--yellow);
+      border-radius: 4px;
+      color: #fde047;
+      font-size: 12px;
+    }
+
+    /* Scenarios Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -140,17 +312,60 @@
 <body>
   <div class="container">
     <div class="header">
+      <div style="margin-bottom: 24px;">
+        <a href="https://github.com/ankit-cybertron/Second_Opinion" target="_blank" rel="noopener" style="display:inline-block;">
+          <img src="wemakedevs_flagsmith_logo.svg" alt="WeMakeDevs x Flagsmith Experiment" style="max-width: 480px; width: 100%; height: auto; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.5)); transition: transform 0.2s;">
+        </a>
+      </div>
       <span class="badge badge-primary">Track 03 • Build on Open Source Flagsmith</span>
-      <h1>🛡️ Second Opinion</h1>
+      <h1>Second Opinion</h1>
       <p class="subtitle">
-        A read-only trust layer and deploy gate for self-hosted Flagsmith Experimentation. Re-checking stored event streams before winners are rolled out.
+        An automated deploy gate and read-only trust layer for self-hosted Flagsmith Experimentation. Simulating branches and verifying statistical integrity before code ships to production.
       </p>
       <div>
         <a href="https://github.com/ankit-cybertron/Second_Opinion" style="color:var(--primary); font-weight:600; text-decoration:none;">View on GitHub &rarr;</a>
       </div>
     </div>
 
+    <!-- Interactive Simulator & Expanding Tree -->
+    <div class="simulator-card">
+      <div class="sim-header">
+        <div class="sim-title">
+          <span>🌿 Interactive Branch Simulator &amp; Decision Tree</span>
+        </div>
+        <div class="branch-controls">
+          <label style="font-size:13px; color:var(--muted);">Select Branch:</label>
+          <select id="branchSelect" class="branch-select" onchange="switchBranch()">
+            <option value="hidden-harm" selected>feature/new-checkout (Hidden Harm / Mobile Regression)</option>
+            <option value="guardrail">feature/instant-refund (Guardrail Spike / Refund Alert)</option>
+            <option value="srm">feature/fast-signup (Sample Ratio Mismatch Bug)</option>
+            <option value="novelty">feature/flash-sale (Novelty Decay Bias)</option>
+            <option value="dirty-events">feature/dirty-telemetry (Event Naming Casing Defect)</option>
+            <option value="peeking-aa">feature/daily-peeking (Peeking A/A False Win Test)</option>
+            <option value="honest-win">feature/checkout-v2 (Honest Win / Safe Release)</option>
+          </select>
+          <button class="btn-run" onclick="runSimulation()">Run Deploy Gate Simulation</button>
+        </div>
+      </div>
+
+      <!-- Pipeline progress strip -->
+      <div class="pipeline-bar" id="pipelineBar">
+        <div class="pipeline-step pass"><span>✓</span> Ingestion</div>
+        <div class="pipeline-step pass"><span>✓</span> Flagsmith Replica</div>
+        <div class="pipeline-step pass" id="stepSRM"><span>✓</span> C1: SRM</div>
+        <div class="pipeline-step pass" id="stepPrimary"><span>✓</span> C2: Lift</div>
+        <div class="pipeline-step active" id="stepChecks"><span>⚡</span> 7 Verification Checks</div>
+        <div class="pipeline-step fail" id="stepVerdict"><span>🔴</span> Exit 20 (DON'T SHIP)</div>
+      </div>
+
+      <!-- Expanding Tree -->
+      <div class="tree-container" id="treeDisplay">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+
     <!-- Scenarios Grid -->
+    <h2 style="font-size:20px; font-weight:700; color:#fff; margin-bottom:16px;">Verified Experiment Traps &amp; Full Reports</h2>
     <div class="grid">
       <!-- 1. honest-win -->
       <div class="card">
@@ -307,9 +522,278 @@
       </div>
     </div>
 
-    <div class="footer">
-      Second Opinion • Built on Open Source Flagsmith • Toggle Wars Track 03
+    <div class="footer" style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+      <img src="wemakedevs_flagsmith_logo.svg" alt="WeMakeDevs x Flagsmith Experiment" style="height: 36px; width: auto; opacity: 0.85;">
+      <div>Second Opinion • Built on Open Source Flagsmith • Toggle Wars Track 03</div>
     </div>
   </div>
+
+  <script>
+    const scenariosData = {
+      "hidden-harm": {
+        branch: "feature/new-checkout",
+        experiment: "checkout_button",
+        flagsmithView: "Winning, 99.7% chance to win, +13.3% lift",
+        verdict: "DON'T SHIP",
+        exitCode: 20,
+        badgeClass: "tag-fail",
+        reportUrl: "reports/hidden-harm.html",
+        checks: [
+          { id: "C1", name: "Sample Ratio (SRM)", status: "PASS", tag: "tag-pass", desc: "Chi-square = 0.00, df=1, p=1.000 (Expected 50/50 split verified)" },
+          { id: "C2", name: "Primary Effect", status: "PASS", tag: "tag-pass", desc: "Flagsmith Delta-method replica lift +13.3%, win prob 99.7%" },
+          { id: "C3", name: "Guardrail Protection", status: "PASS", tag: "tag-pass", desc: "No guardrail metrics configured or breached" },
+          {
+            id: "C4",
+            name: "Subgroup Analysis (Simpson's Paradox)",
+            status: "VETO",
+            tag: "tag-fail",
+            desc: "Simpson's Paradox detected across trait 'platform'!",
+            expanded: true,
+            children: [
+              { name: "Segment 'platform=desktop' (12,000 ids)", status: "PASS", desc: "Lift: +43.8% (Positive conversion surge)" },
+              { name: "Segment 'platform=mobile' (12,000 ids)", status: "VETO", desc: "Lift: -16.2% (95% interval: -26.4% to -4.5%). Credible regression detected!" }
+            ],
+            errorReason: "VETO TRIGGERED: Flagsmith's aggregate metric looks positive (+13.3%), but mobile revenue is collapsing by -16.2%. The deploy gate halts rollout."
+          },
+          { id: "C5", name: "Novelty Decay", status: "PASS", tag: "tag-pass", desc: "No early decay detected" },
+          { id: "C6", name: "Sequential Stopping (mSPRT)", status: "INFO", tag: "tag-warn", desc: "mSPRT p=0.0716 > 0.05. Test has not reached formal sequential boundary." },
+          { id: "C7", name: "Event Data Quality", status: "PASS", tag: "tag-pass", desc: "Clean schemas, 0 naming anomalies, high integrity" }
+        ]
+      },
+      "guardrail": {
+        branch: "feature/instant-refund",
+        experiment: "checkout_button",
+        flagsmithView: "Winning, 99.5% chance to win, +26.0% purchase lift",
+        verdict: "DON'T SHIP",
+        exitCode: 20,
+        badgeClass: "tag-fail",
+        reportUrl: "reports/guardrail.html",
+        checks: [
+          { id: "C1", name: "Sample Ratio (SRM)", status: "PASS", tag: "tag-pass", desc: "50/50 traffic split verified (p=1.000)" },
+          { id: "C2", name: "Primary Effect", status: "PASS", tag: "tag-pass", desc: "Goal purchases lift +25.9%, win prob 99.8%" },
+          {
+            id: "C3",
+            name: "Guardrail Metric Protection",
+            status: "VETO",
+            tag: "tag-fail",
+            desc: "Guardrail metric 'refund_requested' breached tolerance threshold!",
+            expanded: true,
+            children: [
+              { name: "Goal Metric: 'purchase'", status: "PASS", desc: "Lift: +25.9% (Winning)" },
+              { name: "Guardrail: 'refund_requested'", status: "VETO", desc: "Relative change: +81.8% spike (Tolerance was 10.0%, P(harm) = 99.9%)" }
+            ],
+            errorReason: "VETO TRIGGERED: Secondary metric refund requests surged by +81.8%, erasing commercial gains. Deploy gate blocks rollout."
+          },
+          { id: "C4", name: "Subgroup Analysis", status: "PASS", tag: "tag-pass", desc: "No subgroup harm detected" },
+          { id: "C5", name: "Novelty Decay", status: "PASS", tag: "tag-pass", desc: "No novelty bias" },
+          { id: "C6", name: "Sequential Stopping", status: "INFO", tag: "tag-warn", desc: "mSPRT p=0.0767" },
+          { id: "C7", name: "Event Quality", status: "PASS", tag: "tag-pass", desc: "Event data validated" }
+        ]
+      },
+      "srm": {
+        branch: "feature/fast-signup",
+        experiment: "checkout_button",
+        flagsmithView: "Inconclusive / Warning on Traffic Split",
+        verdict: "DON'T SHIP",
+        exitCode: 20,
+        badgeClass: "tag-fail",
+        reportUrl: "reports/srm.html",
+        checks: [
+          {
+            id: "C1",
+            name: "Sample Ratio Mismatch (SRM)",
+            status: "BLOCKER",
+            tag: "tag-fail",
+            desc: "Traffic allocation severely imbalanced!",
+            expanded: true,
+            children: [
+              { name: "Expected Split", status: "INFO", desc: "Control: 50.0% | Treatment: 50.0%" },
+              { name: "Observed Allocation", status: "BLOCKER", desc: "Control: 70.0% (7,000) | Treatment: 30.0% (3,000) — p < 1e-15" }
+            ],
+            errorReason: "BLOCKER TRIGGERED: Severe sample ratio mismatch indicates client-side tracking drops or assignment failure. Results cannot be trusted."
+          },
+          { id: "C2", name: "Primary Effect", status: "HOLD", tag: "tag-warn", desc: "Biased sample cannot evaluate effect" },
+          { id: "C3", name: "Guardrails", status: "PASS", tag: "tag-pass", desc: "No breaches" }
+        ]
+      },
+      "novelty": {
+        branch: "feature/flash-sale",
+        experiment: "checkout_button",
+        flagsmithView: "Winning overall (Boosted by Day 1 surge)",
+        verdict: "DON'T SHIP",
+        exitCode: 20,
+        badgeClass: "tag-fail",
+        reportUrl: "reports/novelty.html",
+        checks: [
+          { id: "C1", name: "Sample Ratio", status: "PASS", tag: "tag-pass", desc: "Balanced traffic" },
+          { id: "C2", name: "Primary Effect", status: "PASS", tag: "tag-pass", desc: "Appears positive in aggregate" },
+          {
+            id: "C5",
+            name: "Novelty Decay Analysis",
+            status: "VETO",
+            tag: "tag-fail",
+            desc: "Novelty surge collapsed over observation window!",
+            expanded: true,
+            children: [
+              { name: "Day 1 Early Window", status: "PASS", desc: "Lift: +82.7% (Win Prob: 100.0%) — Initial curiosity spike" },
+              { name: "Days 2–3 Steady State", status: "VETO", desc: "Lift: +2.0% (Win Prob: 56.0%) — Performance faded to noise" }
+            ],
+            errorReason: "VETO TRIGGERED: Feature won purely on Day 1 novelty curiosity, collapsing to 0% baseline within 48 hours."
+          }
+        ]
+      },
+      "dirty-events": {
+        branch: "feature/dirty-telemetry",
+        experiment: "checkout_button",
+        flagsmithView: "Inconclusive (Dropped Conversions)",
+        verdict: "HOLD",
+        exitCode: 10,
+        badgeClass: "tag-warn",
+        reportUrl: "reports/dirty-events.html",
+        checks: [
+          { id: "C1", name: "Sample Ratio", status: "PASS", tag: "tag-pass", desc: "Traffic split verified" },
+          {
+            id: "C7",
+            name: "Event Data Quality & Hygiene",
+            status: "BLOCKER",
+            tag: "tag-warn",
+            desc: "Telemetry naming anomalies detected!",
+            expanded: true,
+            children: [
+              { name: "Configured Metric Event", status: "INFO", desc: "'signup_completed' (lowercase)" },
+              { name: "Dropped Telemetry Events", status: "BLOCKER", desc: "15% of events sent as 'Signup_Completed' (Silently dropped by server)" }
+            ],
+            errorReason: "HOLD TRIGGERED: Data schema mismatch. Telemetry must be fixed before statistical testing can resume."
+          }
+        ]
+      },
+      "peeking-aa": {
+        branch: "feature/daily-peeking",
+        experiment: "checkout_button",
+        flagsmithView: "Fluctuating Peak (Spurious Win)",
+        verdict: "HOLD",
+        exitCode: 10,
+        badgeClass: "tag-warn",
+        reportUrl: "reports/peeking-aa.html",
+        checks: [
+          { id: "C1", name: "Sample Ratio", status: "PASS", tag: "tag-pass", desc: "Traffic split balanced" },
+          {
+            id: "C6",
+            name: "Sequential Stopping (mSPRT)",
+            status: "HOLD",
+            tag: "tag-warn",
+            desc: "Daily peeking protection active!",
+            expanded: true,
+            children: [
+              { name: "Naive Fixed-Horizon Test", status: "VETO", desc: "Falsely declared winner at Look 4 due to random noise" },
+              { name: "Always-Valid mSPRT Test", status: "HOLD", desc: "Always-valid p=1.000 > 0.05. Safe stopping boundary NOT crossed." }
+            ],
+            errorReason: "HOLD TRIGGERED: Continuous daily checking inflates false positives up to ~20%. mSPRT holds deploy until sample size is conclusive."
+          }
+        ]
+      },
+      "honest-win": {
+        branch: "feature/checkout-v2",
+        experiment: "checkout_button",
+        flagsmithView: "Winning (+29.9% lift, 100.0% win prob)",
+        verdict: "SHIP",
+        exitCode: 0,
+        badgeClass: "tag-pass",
+        reportUrl: "reports/honest-win.html",
+        checks: [
+          { id: "C1", name: "Sample Ratio (SRM)", status: "PASS", tag: "tag-pass", desc: "50/50 split balanced (Chi2=0.00, p=1.000)" },
+          { id: "C2", name: "Primary Effect", status: "PASS", tag: "tag-pass", desc: "True lift +29.9%, Bayesian win prob 100.0%" },
+          { id: "C3", name: "Guardrail Protection", status: "PASS", tag: "tag-pass", desc: "All guardrails within allowed tolerance margins" },
+          { id: "C4", name: "Subgroup Analysis", status: "PASS", tag: "tag-pass", desc: "Positive effect holds across all user traits" },
+          { id: "C5", name: "Novelty Decay", status: "PASS", tag: "tag-pass", desc: "Lift remains steady across all 3 days" },
+          { id: "C6", name: "Sequential Stopping (mSPRT)", status: "PASS", tag: "tag-pass", desc: "mSPRT p=0.0000 <= 0.05. Safe to stop early." },
+          { id: "C7", name: "Event Data Quality", status: "PASS", tag: "tag-pass", desc: "Clean event schemas, 0 dropped events" }
+        ]
+      }
+    };
+
+    function renderTree(scenarioKey) {
+      const sc = scenariosData[scenarioKey];
+      const tree = document.getElementById("treeDisplay");
+
+      let html = `<div class="tree-root">
+        🌳 Deployment Pipeline: <span style="color:var(--primary);">${sc.branch}</span> &rarr; Experiment: <span style="color:#fff;">${sc.experiment}</span>
+        <span class="node-tag ${sc.badgeClass}" style="margin-left:10px;">${sc.verdict} (Exit ${sc.exitCode})</span>
+      </div>`;
+
+      sc.checks.forEach((chk, idx) => {
+        const isExpanded = chk.expanded ? "open" : "";
+        html += `<div class="tree-node">
+          <details ${isExpanded}>
+            <summary class="node-header">
+              <span class="node-tag ${chk.tag}">${chk.status}</span>
+              <strong style="color:#fff;">${chk.id}: ${chk.name}</strong>
+              <span style="color:var(--muted); font-size:12px;">— ${chk.desc}</span>
+            </summary>`;
+
+        if (chk.children && chk.children.length > 0) {
+          html += `<div class="node-children">`;
+          chk.children.forEach(child => {
+            html += `<div style="padding: 3px 0;">
+              <span style="color:${child.status === 'PASS' ? 'var(--green)' : 'var(--red)'}; font-weight:600;">[${child.status}]</span>
+              <span style="color:#fff;">${child.name}</span>: <span style="color:var(--muted);">${child.desc}</span>
+            </div>`;
+          });
+
+          if (chk.errorReason) {
+            html += `<div class="error-box">
+              🚨 <strong>Root Cause:</strong> ${chk.errorReason}
+            </div>`;
+          }
+          html += `</div>`;
+        }
+
+        html += `</details></div>`;
+      });
+
+      html += `<div style="margin-top:16px; padding-top:14px; border-top:1px dashed #334155; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span style="color:var(--muted);">Flagsmith Dashboard:</span> <strong style="color:#fff;">${sc.flagsmithView}</strong>
+        </div>
+        <div>
+          <a class="btn-view" style="padding:6px 14px; font-size:12px;" href="${sc.reportUrl}">View Diagnostic Report &rarr;</a>
+        </div>
+      </div>`;
+
+      tree.innerHTML = html;
+
+      // Update pipeline bar
+      const pVerdict = document.getElementById("stepVerdict");
+      pVerdict.className = `pipeline-step ${sc.exitCode === 0 ? 'pass' : (sc.exitCode === 10 ? 'warn' : 'fail')}`;
+      pVerdict.innerHTML = `<span>${sc.exitCode === 0 ? '🟢' : (sc.exitCode === 10 ? '🟡' : '🔴')}</span> Exit ${sc.exitCode} (${sc.verdict})`;
+    }
+
+    function switchBranch() {
+      const select = document.getElementById("branchSelect");
+      renderTree(select.value);
+    }
+
+    function runSimulation() {
+      const btn = document.querySelector(".btn-run");
+      const prevText = btn.innerText;
+      btn.innerText = "Simulating Checks...";
+      btn.style.opacity = "0.7";
+
+      const bar = document.getElementById("pipelineBar");
+      bar.style.opacity = "0.5";
+
+      setTimeout(() => {
+        bar.style.opacity = "1";
+        btn.innerText = prevText;
+        btn.style.opacity = "1";
+        switchBranch();
+      }, 400);
+    }
+
+    // Initialize on load
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTree("hidden-harm");
+    });
+  </script>
 </body>
 </html>

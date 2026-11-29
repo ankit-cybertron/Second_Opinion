@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../docs/wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="420"/>
+</p>
+
 # Second Opinion for VS Code
 
 VS Code companion extension for Second Opinion: A read-only trust layer and deploy gate for Flagsmith experimentation.

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="wemakedevs_flagsmith_logo.png" alt="WeMakeDevs x Flagsmith Experimentation" width="380"/>
+</p>
+
 # Statistical Methods and Mathematical Specifications
 
 *Second Opinion: A Read-Only Trust Layer for Flagsmith Experimentation*  
