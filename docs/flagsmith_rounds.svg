@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 260" width="100%" height="100%">
+  <defs>
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.06"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.04"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- Crisp White Background -->
+  <rect width="1060" height="260" fill="#ffffff" rx="12"/>
+  <rect width="1058" height="258" x="1" y="1" fill="none" stroke="#e2e8f0" stroke-width="1" rx="11"/>
+
+  <!-- Connecting Lines -->
+  <line x1="240" y1="130" x2="275" y2="130" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 2"/>
+  <line x1="505" y1="130" x2="540" y2="130" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 2"/>
+  <line x1="770" y1="130" x2="805" y2="130" stroke="#cbd5e1" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 2"/>
+
+  <!-- ================= CARD 1 ================= -->
+  <g transform="translate(25, 30)">
+    <rect width="215" height="200" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#card-shadow)"/>
+    <rect width="215" height="6" rx="3" fill="#2563eb"/>
+    
+    <!-- Badge -->
+    <rect x="14" y="18" width="76" height="20" rx="10" fill="#eff6ff"/>
+    <text x="52" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">ROUND 01</text>
+    
+    <text x="14" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Create Flag</text>
+    <text x="14" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#64748b">Flagsmith API</text>
+    
+    <line x1="14" y1="92" x2="201" y2="92" stroke="#f1f5f9" stroke-width="1"/>
+    
+    <text x="14" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Reads GET /features/</text>
+    <text x="14" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Discovers variants</text>
+    <text x="14" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Baseline control keys</text>
+    <text x="14" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#2563eb">→ Config Auto-Sync</text>
+  </g>
+
+  <!-- ================= CARD 2 ================= -->
+  <g transform="translate(290, 30)">
+    <rect width="215" height="200" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#card-shadow)"/>
+    <rect width="215" height="6" rx="3" fill="#7c3aed"/>
+    
+    <!-- Badge -->
+    <rect x="14" y="18" width="76" height="20" rx="10" fill="#f5f3ff"/>
+    <text x="52" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6d28d9" text-anchor="middle">ROUND 02</text>
+    
+    <text x="14" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Pick Metric</text>
+    <text x="14" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#64748b">PostgreSQL Events</text>
+    
+    <line x1="14" y1="92" x2="201" y2="92" stroke="#f1f5f9" stroke-width="1"/>
+    
+    <text x="14" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Ingests raw events</text>
+    <text x="14" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Primary conversions</text>
+    <text x="14" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Guardrail metrics</text>
+    <text x="14" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7c3aed">→ Stream Auditing</text>
+  </g>
+
+  <!-- ================= CARD 3 ================= -->
+  <g transform="translate(555, 30)">
+    <rect width="215" height="200" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#card-shadow)"/>
+    <rect width="215" height="6" rx="3" fill="#d97706"/>
+    
+    <!-- Badge -->
+    <rect x="14" y="18" width="76" height="20" rx="10" fill="#fffbeb"/>
+    <text x="52" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">ROUND 03</text>
+    
+    <text x="14" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Split Traffic</text>
+    <text x="14" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#64748b">Exposure Tracking</text>
+    
+    <line x1="14" y1="92" x2="201" y2="92" stroke="#f1f5f9" stroke-width="1"/>
+    
+    <text x="14" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Tracks $flag_exposure</text>
+    <text x="14" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Chi-Square SRM check</text>
+    <text x="14" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• Quarantines multi-arm</text>
+    <text x="14" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#d97706">→ Ratio Integrity</text>
+  </g>
+
+  <!-- ================= CARD 4 ================= -->
+  <g transform="translate(820, 30)">
+    <rect width="215" height="200" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#card-shadow)"/>
+    <rect width="215" height="6" rx="3" fill="#059669"/>
+    
+    <!-- Badge -->
+    <rect x="14" y="18" width="76" height="20" rx="10" fill="#ecfdf5"/>
+    <text x="52" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#047857" text-anchor="middle">ROUND 04</text>
+    
+    <text x="14" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Ship Winner</text>
+    <text x="14" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#64748b">CI/CD Deploy Gate</text>
+    
+    <line x1="14" y1="92" x2="201" y2="92" stroke="#f1f5f9" stroke-width="1"/>
+    
+    <text x="14" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155">• 7 Statistical Checks</text>
+    <text x="14" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#dc2626">• Exit 20: DON'T SHIP</text>
+    <text x="14" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16a34a">• Exit 0:  SHIP WINNER</text>
+    <text x="14" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#059669">→ Automated Release</text>
+  </g>
+</svg>
