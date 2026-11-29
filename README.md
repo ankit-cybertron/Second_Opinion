@@ -1,4 +1,4 @@
-# 🛡️ Second Opinion
+# Second Opinion
 
 > **A read-only trust layer and deploy gate for self-hosted Flagsmith Experimentation.**  
 > *Toggle Wars Track 03: Build on Open Source Flagsmith*
@@ -9,13 +9,59 @@
 
 ---
 
-## 🎯 The One-Line Pitch
+## The One-Line Pitch
 
 **For teams running Flagsmith Experimentation who ship when the dashboard says 95%, Second Opinion is a read-only verdict gate that, unlike the dashboard alone or ad-hoc notebooks, checks sample ratio, guardrails, segment harm, novelty and peeking, and returns a CI exit code.**
 
 ---
 
-## 📸 The Verdict Card
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    subgraph Flagsmith["Self-Hosted Flagsmith"]
+        Flags["Multivariate Flags (Control vs Treatment)"]
+        SDK["Flagsmith SDKs (Client & Server)"]
+        Flags --> SDK
+        SDK -->|"Emits exposures & events"| PG[("PostgreSQL\n(experimentation_sdkexperimentationevent)")]
+    end
+
+    subgraph SecondOpinion["Second Opinion Trust Layer (Read-Only)"]
+        API_Client["Flagsmith API Client\n(Reads configs & baselines)"]
+        PG_Reader["PostgreSQL Reader\n(Direct read-only event stream)"]
+        
+        Engine{"Statistical Engine\n(7 Verification Checks)"}
+        
+        API_Client --> Engine
+        PG_Reader --> Engine
+        
+        C1["C1: Sample Ratio (Chi-Square)"]
+        C2["C2: Primary Effect (Delta Method & Bayes)"]
+        C3["C3: Guardrails (Tolerance Loss)"]
+        C4["C4: Subgroups (Simpson's Paradox)"]
+        C5["C5: Novelty Effect (Decay Tracking)"]
+        C6["C6: Peeking (mSPRT Always-Valid)"]
+        C7["C7: Data Hygiene (Event Linter)"]
+        
+        Engine --- C1
+        Engine --- C2
+        Engine --- C3
+        Engine --- C4
+        Engine --- C5
+        Engine --- C6
+        Engine --- C7
+    end
+
+    subgraph CICD["Deployment Pipeline (CI/CD)"]
+        Engine -->|"Exit 0"| SHIP["🟢 SHIP: Merge PR / Rollout Winner"]
+        Engine -->|"Exit 10"| HOLD["🟡 HOLD: Continue Experimentation"]
+        Engine -->|"Exit 20"| VETO["🔴 DON'T SHIP: Block Deploy & Alert"]
+    end
+```
+
+---
+
+## The Verdict Card
 
 When evaluated on an experiment where aggregate conversions rise but mobile users suffer severe regressions:
 
@@ -34,7 +80,7 @@ Second Opinion:   DON'T SHIP (Exit 20)
 
 ---
 
-## 🚀 Setup Steps & Installation Guide
+## Setup Steps & Installation Guide
 
 Second Opinion provides two setup options: **Zero-Dependency Quickstart** (evaluate immediately in 15 seconds) or **Self-Hosted Docker Compose** (attach directly to Flagsmith).
 
@@ -73,7 +119,7 @@ docker compose -f docker-compose.flagsmith.yml -f docker-compose.second-opinion.
 
 ---
 
-## 🎯 Three Traps Caught: Dashboard View vs. Second Opinion
+## Three Traps Caught: Dashboard View vs. Second Opinion
 
 Here is what happens when experiments with real-world flaws are evaluated by Flagsmith's delta method alone versus Second Opinion:
 
@@ -85,7 +131,28 @@ Here is what happens when experiments with real-world flaws are evaluated by Fla
 
 ---
 
-## 🔬 How the Demo Data Was Made
+## How Flagsmith Was Incorporated
+
+Second Opinion is purpose-built to sit natively on top of self-hosted Flagsmith, mapping directly to Flagsmith's four experimentation rounds:
+
+```text
+  Round 01: Create Flag       Round 02: Pick Metric        Round 03: Split Traffic      Round 04: Ship Winner
+┌─────────────────────────┐  ┌─────────────────────────┐  ┌─────────────────────────┐  ┌─────────────────────────┐
+│ Flagsmith API:          │  │ PostgreSQL Events:      │  │ Exposure Tracking:      │  │ CI/CD Deploy Gate:      │
+│ GET /features/          │─►│ Direct read of          │─►│ $flag_exposure audits   │─►│ 7 Statistical Checks    │
+│ Discovers variants &    │  │ primary conversion &    │  │ verifies traffic ratio  │  │ Exit 20: DON'T SHIP     │
+│ baseline controls       │  │ guardrail metric tables │  │ split without bias      │  │ Exit 0:  SHIP WINNER    │
+└─────────────────────────┘  └─────────────────────────┘  └─────────────────────────┘  └─────────────────────────┘
+```
+
+1. **Multivariate Flags (Round 1)**: Second Opinion connects to the Flagsmith Management API (`GET /api/v1/environments/<key>/features/`) to discover active flags, multivariate variations (control vs. treatment), and baseline keys.
+2. **Success Metrics & Events (Round 2)**: Reads the PostgreSQL event table (`experimentation_sdkexperimentationevent`) populated by Flagsmith SDKs. It tracks both primary conversion events (e.g., `purchase`) and secondary guardrails (e.g., `refund_requested`).
+3. **Traffic Splitting & Exposures (Round 3)**: Audits `$flag_exposure` events emitted by Flagsmith's SDKs, checking for Sample Ratio Mismatch (SRM) to ensure the 50/50 or custom split was executed without tracking bias.
+4. **Experiment Results & CI Deploy Gate (Round 4)**: Flagsmith computes delta-method Bayesian win probabilities. Second Opinion replicates this calculation to $< 10^{-6}$, and then runs 7 automated integrity checks (subgroup harm, peeking, guardrails, novelty) to output a definitive CI exit code (`Exit 20 VETO` or `Exit 0 SHIP`).
+
+---
+
+## How the Demo Data Was Made
 
 All seven demo scenarios were verified against a live, self-hosted Flagsmith instance:
 - **Experiment Creation**: Experiments and multivariate options were created via Flagsmith's REST API (`/api/v1/projects/{id}/features/` and `/api/v1/environments/{key}/experiments/`).
@@ -95,18 +162,7 @@ All seven demo scenarios were verified against a live, self-hosted Flagsmith ins
 
 ---
 
-## 🏗️ How Flagsmith Was Incorporated
-
-Second Opinion is purpose-built to sit natively on top of self-hosted Flagsmith, mapping directly to Flagsmith's four experimentation rounds:
-
-1. **Multivariate Flags (Round 1)**: Second Opinion connects to the Flagsmith Management API (`GET /api/v1/environments/<key>/features/`) to discover active flags, multivariate variations (control vs. treatment), and baseline keys.
-2. **Success Metrics & Events (Round 2)**: Reads the PostgreSQL event table (`experimentation_sdkexperimentationevent`) populated by Flagsmith SDKs. It tracks both primary conversion events (e.g., `purchase`) and secondary guardrails (e.g., `refund_requested`).
-3. **Traffic Splitting & Exposures (Round 3)**: Audits `$flag_exposure` events emitted by Flagsmith's SDKs, checking for Sample Ratio Mismatch (SRM) to ensure the 50/50 or custom split was executed without tracking bias.
-4. **Experiment Results & CI Deploy Gate (Round 4)**: Flagsmith computes delta-method Bayesian win probabilities. Second Opinion replicates this calculation to $< 10^{-6}$, and then runs 7 automated integrity checks (subgroup harm, peeking, guardrails, novelty) to output a definitive CI exit code (`Exit 20 VETO` or `Exit 0 SHIP`).
-
----
-
-## 🔍 The Seven Checks
+## The Seven Checks
 
 Second Opinion executes seven statistical and integrity checks on every experiment:
 
@@ -122,17 +178,17 @@ Second Opinion executes seven statistical and integrity checks on every experime
 
 ---
 
-## 🚦 Verdict Engine & CI/CD Exit Codes
+## Verdict Engine & CI/CD Exit Codes
 
 Second Opinion was designed from day one to serve as a **CI/CD deploy gate**:
 
 | Verdict | Exit Code | Meaning | Action in CI |
 | :--- | :---: | :--- | :--- |
-| `SHIP` | `0` | All checks passed, sequential safe stopping verified, no vetoes. | ✅ Automatically merge or deploy winner |
-| `HOLD` | `10` | Not safe to stop yet (peeking protection), or event quality issue. | ⏳ Keep experiment running |
-| `DON'T SHIP` | `20` | Veto or Blocker triggered (SRM, segment harm, guardrail breach, novelty decay). | 🚨 Block rollout & notify team |
-| `INSUFFICIENT DATA` | `30` | Arm has $< 50$ identities or $< 5$ conversions. | ⏸️ Wait for traffic |
-| `ERROR` | `2` | Configuration error or database connection failure. | 💥 Check logs |
+| `SHIP` | `0` | All checks passed, sequential safe stopping verified, no vetoes. | 🟢 Automatically merge or deploy winner |
+| `HOLD` | `10` | Not safe to stop yet (peeking protection), or event quality issue. | 🟡 Keep experiment running |
+| `DON'T SHIP` | `20` | Veto or Blocker triggered (SRM, segment harm, guardrail breach, novelty decay). | 🔴 Block rollout & notify team |
+| `INSUFFICIENT DATA` | `30` | Arm has $< 50$ identities or $< 5$ conversions. | 🟡 Wait for traffic |
+| `ERROR` | `2` | Configuration error or database connection failure. | 🔴 Check logs |
 
 ### GitHub Action Integration
 
@@ -157,7 +213,7 @@ jobs:
 
 ---
 
-## 🧪 The Seven Planted-Trap Scenarios
+## The Seven Planted-Trap Scenarios
 
 Every claim is backed by reproducible test runs on golden fixtures:
 
@@ -178,7 +234,7 @@ python -m pytest tests/test_scenarios_golden.py -v
 
 ---
 
-## 📊 Empirical Statistical Validation
+## Empirical Statistical Validation
 
 From `scripts/validate.py` (2,000 A/A Monte Carlo simulations):
 
@@ -194,7 +250,7 @@ Flagsmith's documentation states: *"Unlike with p-values, you can check results 
 
 ---
 
-## 🔀 Local Branch A/B Testing (`so branch-run`)
+## Local Branch A/B Testing (`so branch-run`)
 
 Test your feature branch against `main` on your local machine before opening a pull request:
 
@@ -208,7 +264,7 @@ so branch-run --simulate --requests 500
 
 ---
 
-## ⚠️ Scope & Verification Limits
+## Scope & Verification Limits
 
 - **Simulated Test Fixtures**: Scenarios run against deterministic, seeded event streams conforming exactly to Flagsmith's `experimentation_sdkexperimentationevent` PostgreSQL schema.
 - **Backend-Only Branch Metrics**: `so branch-run` evaluates backend engineering metrics (latency percentiles, 5xx error rates, response equality). It measures server performance deltas, not end-user conversion behavior.
@@ -216,6 +272,6 @@ so branch-run --simulate --requests 500
 
 ---
 
-## 📄 License
+## License
 
 BSD-3-Clause License. Open source and free for enterprise or community use.
