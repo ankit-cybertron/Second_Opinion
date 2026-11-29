@@ -25,25 +25,6 @@
 
 ---
 
-## 📚 Documentation Hub
-
-Explore the full documentation suite and live portals:
-
-| Resource | Description | Format |
-| :--- | :--- | :---: |
-| 📖 **[How to Use Guide](https://ankit-cybertron.github.io/Second_Opinion/help.html)** | Step-by-step CLI cheat sheet, installation, Flagsmith setup & CI/CD gate | [Web Docs ↗](https://ankit-cybertron.github.io/Second_Opinion/help.html) |
-| 🏛️ **[About & Architecture](https://ankit-cybertron.github.io/Second_Opinion/about.html)** | The "Broken Winner" problem statement, 7-layer verification stack & math | [Web Docs ↗](https://ankit-cybertron.github.io/Second_Opinion/about.html) |
-| 📊 **[Interactive Diagnostics Report](https://ankit-cybertron.github.io/Second_Opinion/report.html)** | Sample full evaluation report with side-by-side Flagsmith comparison | [Live Demo ↗](https://ankit-cybertron.github.io/Second_Opinion/report.html) |
-| 🛡️ **[Verification Gates (GATES.md)](docs/GATES.md)** | Specification for all 7 statistical checks, thresholds & exit codes | [Markdown](docs/GATES.md) |
-| 📐 **[Mathematical Foundations (methods.md)](docs/methods.md)** | Delta method, Bayesian Expected Loss, mSPRT & FDR control derivations | [Markdown](docs/methods.md) |
-| 🔬 **[Empirical Findings (FINDINGS.md)](docs/FINDINGS.md)** | Benchmark results across 7 planted traps comparing Flagsmith vs Second Opinion | [Markdown](docs/FINDINGS.md) |
-| 🥋 **[Red Team Suite (RED_TEAM.md)](docs/RED_TEAM.md)** | Adversarial stress testing, telemetry corruption & edge cases | [Markdown](docs/RED_TEAM.md) |
-| 📋 **[System Specification (SPEC.md)](docs/SPEC.md)** | Full technical specification and architectural bounds | [Markdown](docs/SPEC.md) |
-
----
-
----
-
 ## What is Second Opinion?
 
 Flagsmith makes it easy to run feature-flag experiments. But in production, shipping code whenever a dashboard card turns green can be dangerous:
@@ -94,9 +75,9 @@ flowchart TD
     end
 
     subgraph CICD["Deployment Pipeline (CI/CD)"]
-        Engine -->|"Exit 0"| SHIP["🟢 SHIP: Merge PR / Rollout Winner"]
-        Engine -->|"Exit 10"| HOLD["🟡 HOLD: Continue Experimentation"]
-        Engine -->|"Exit 20"| VETO["🔴 DON'T SHIP: Block Deploy & Alert"]
+        Engine -->|"Exit 0"| SHIP["SHIP: Merge PR / Rollout Winner"]
+        Engine -->|"Exit 10"| HOLD["HOLD: Continue Experimentation"]
+        Engine -->|"Exit 20"| VETO["DON'T SHIP: Block Deploy & Alert"]
     end
 ```
 
@@ -155,9 +136,9 @@ open report.html
 
 | Experiment Trap | Flagsmith Dashboard Alone | Second Opinion Trust Layer | Verdict & Action |
 | :--- | :--- | :--- | :--- |
-| **1. Mobile Harm**<br>*Simpson's Paradox* | **Winning, 99.7% chance to win, +13.3% lift**<br>Looks green and invites rollout. | **VETO (C4)**: Slices traits and catches a credible **-16.2%** drop on mobile. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Protects mobile revenue. |
-| **2. Refund Spike**<br>*Guardrail metric* | **Winning (+26.0% lift)**<br>High purchase conversion. | **VETO (C3)**: Catches a **+81.8%** spike in refund requests exceeding tolerance. | 🔴 **`DON'T SHIP` (Exit 20)**<br>Halts costly rollouts. |
-| **3. Peeking Inflation**<br>*A/A test false wins* | **Claims 95%+ win**<br>Early random noise looks real. | **HOLD (C6)**: Always-valid mSPRT sequential test prevents premature stopping. | 🟡 **`HOLD` (Exit 10)**<br>Suppresses the about 19-20% (varies slightly with Python version) naive false win rate. |
+| **1. Mobile Harm**<br>*Simpson's Paradox* | **Winning, 99.7% chance to win, +13.3% lift**<br>Looks green and invites rollout. | **VETO (C4)**: Slices traits and catches a credible **-16.2%** drop on mobile. | **`DON'T SHIP` (Exit 20)**<br>Protects mobile revenue. |
+| **2. Refund Spike**<br>*Guardrail metric* | **Winning (+26.0% lift)**<br>High purchase conversion. | **VETO (C3)**: Catches a **+81.8%** spike in refund requests exceeding tolerance. | **`DON'T SHIP` (Exit 20)**<br>Halts costly rollouts. |
+| **3. Peeking Inflation**<br>*A/A test false wins* | **Claims 95%+ win**<br>Early random noise looks real. | **HOLD (C6)**: Always-valid mSPRT sequential test prevents premature stopping. | **`HOLD` (Exit 10)**<br>Suppresses the about 19-20% (varies slightly with Python version) naive false win rate. |
 
 ---
 
@@ -167,13 +148,13 @@ Every claim is backed by reproducible test runs on golden fixtures:
 
 | Scenario | Planted Trap | Flagsmith View | Second Opinion Verdict | Exit Code |
 | :--- | :--- | :--- | :---: | :---: |
-| `honest-win` | Authentic lift (8% $\to$ 10%, 16k users) | Winning (+29.9% lift) | 🟢 **SHIP** | `0` |
-| `srm` | Assignment bug (70/30 split on 50/50 flag) | Unreliable split ($p < 10^{-15}$) | 🔴 **DON'T SHIP** (C1) | `20` |
-| `hidden-harm` | Simpson's Paradox: mobile harmed (-16.2%) | Winning (99.7% win prob, +13.3% lift) | 🔴 **DON'T SHIP** (C4) | `20` |
-| `novelty` | Day 1 surge (+82.7%) collapses by Days 2–3 | Winning overall from Day 1 spike | 🔴 **DON'T SHIP** (C5) | `20` |
-| `guardrail` | Purchases up (+26.0%), but refunds spike +81.8% | Winning on purchase metric (99.5% win) | 🔴 **DON'T SHIP** (C3) | `20` |
-| `dirty-events` | 15% conversions sent as `Signup_Completed` | Instrumentation case defect | 🟡 **HOLD** (C7) | `10` |
-| `peeking-aa` | True A/A test under daily peeking | False win spikes at early looks | 🟡 **HOLD** (C6) | `10` |
+| `honest-win` | Authentic lift (8% $\to$ 10%, 16k users) | Winning (+29.9% lift) | **SHIP** | `0` |
+| `srm` | Assignment bug (70/30 split on 50/50 flag) | Unreliable split ($p < 10^{-15}$) | **DON'T SHIP** (C1) | `20` |
+| `hidden-harm` | Simpson's Paradox: mobile harmed (-16.2%) | Winning (99.7% win prob, +13.3% lift) | **DON'T SHIP** (C4) | `20` |
+| `novelty` | Day 1 surge (+82.7%) collapses by Days 2–3 | Winning overall from Day 1 spike | **DON'T SHIP** (C5) | `20` |
+| `guardrail` | Purchases up (+26.0%), but refunds spike +81.8% | Winning on purchase metric (99.5% win) | **DON'T SHIP** (C3) | `20` |
+| `dirty-events` | 15% conversions sent as `Signup_Completed` | Instrumentation case defect | **HOLD** (C7) | `10` |
+| `peeking-aa` | True A/A test under daily peeking | False win spikes at early looks | **HOLD** (C6) | `10` |
 
 ---
 
@@ -227,9 +208,9 @@ jobs:
 
 | Verdict | Exit Code | Action in CI |
 | :--- | :---: | :--- |
-| `SHIP` | `0` | 🟢 Automatically merge or deploy winner |
-| `HOLD` | `10` | 🟡 Keep experiment running; data not ready |
-| `DON'T SHIP` | `20` | 🔴 Block rollout; notify engineering team |
+| `SHIP` | `0` | Automatically merge or deploy winner |
+| `HOLD` | `10` | Keep experiment running; data not ready |
+| `DON'T SHIP` | `20` | Block rollout; notify engineering team |
 
 ---
 
@@ -245,6 +226,23 @@ Second Opinion is designed specifically for **Track 03** of the WeMakeDevs Flags
 - **Zero-Dependency Quickstart:** Evaluates offline in 15 seconds with 7 frozen golden fixtures.
 - **Non-Invasive:** 100% read-only. Zero database migrations, zero schema changes.
 - **Mathematical Parity:** Verified to match Flagsmith's server-side delta-method calculations within $|\Delta| < 10^{-6}$.
+
+---
+
+## Documentation Hub
+
+Explore the full documentation suite and live portals:
+
+| Resource | Description | Format |
+| :--- | :--- | :---: |
+| **[How to Use Guide](https://ankit-cybertron.github.io/Second_Opinion/help.html)** | Step-by-step CLI cheat sheet, installation, Flagsmith setup and CI/CD gate | [Web Docs](https://ankit-cybertron.github.io/Second_Opinion/help.html) |
+| **[About & Architecture](https://ankit-cybertron.github.io/Second_Opinion/about.html)** | The "Broken Winner" problem statement, 7-layer verification stack and math | [Web Docs](https://ankit-cybertron.github.io/Second_Opinion/about.html) |
+| **[Interactive Diagnostics Report](https://ankit-cybertron.github.io/Second_Opinion/report.html)** | Sample full evaluation report with side-by-side Flagsmith comparison | [Live Demo](https://ankit-cybertron.github.io/Second_Opinion/report.html) |
+| **[Verification Gates (GATES.md)](docs/GATES.md)** | Specification for all 7 statistical checks, thresholds and exit codes | [Markdown](docs/GATES.md) |
+| **[Mathematical Foundations (methods.md)](docs/methods.md)** | Delta method, Bayesian Expected Loss, mSPRT and FDR control derivations | [Markdown](docs/methods.md) |
+| **[Empirical Findings (FINDINGS.md)](docs/FINDINGS.md)** | Benchmark results across 7 planted traps comparing Flagsmith vs Second Opinion | [Markdown](docs/FINDINGS.md) |
+| **[Red Team Suite (RED_TEAM.md)](docs/RED_TEAM.md)** | Adversarial stress testing, telemetry corruption and edge cases | [Markdown](docs/RED_TEAM.md) |
+| **[System Specification (SPEC.md)](docs/SPEC.md)** | Full technical specification and architectural bounds | [Markdown](docs/SPEC.md) |
 
 ---
 
