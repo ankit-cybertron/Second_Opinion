@@ -69,10 +69,6 @@ flowchart TD
 
 ## How Flagsmith Experimentation Works with Second Opinion
 
-<p align="center">
-  <img src="docs/flagsmith_rounds.png" alt="Flagsmith Experimentation 4 Rounds with Second Opinion" width="560"/>
-</p>
-
 1. **Round 01 (Create Flag):** Discovers multivariate flags and baseline controls via Flagsmith's API.
 2. **Round 02 (Pick Metric):** Ingests conversion and guardrail events from the PostgreSQL event table.
 3. **Round 03 (Split Traffic):** Audits `$flag_exposure` events to verify traffic ratios without tracking bias.
