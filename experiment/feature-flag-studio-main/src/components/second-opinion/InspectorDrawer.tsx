@@ -122,13 +122,19 @@ export function InspectorDrawer({ scenario, run, focusLayer, onClose }: { scenar
               <TabsContent value="compare" className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-primary/40 bg-primary/10 p-4">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-primary-glow"><Flag className="h-3.5 w-3.5" /> Flagsmith dashboard</div>
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-primary-glow">
+                      <img src="/flagsmith_logo.svg" alt="Flagsmith" className="h-3 w-auto object-contain" />
+                      <span>Flagsmith dashboard</span>
+                    </div>
                     <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/15 px-2 py-0.5 text-xs font-semibold text-success"><Trophy className="h-3 w-3" /> Winner</span>
                     <p className="mt-2 font-mono text-2xl font-bold">{scenario.flagsmithLift}</p>
                     <p className="text-xs text-muted-foreground">{scenario.flagsmithWinProb} win probability (delta method)</p>
                   </div>
                   <div className={cn("rounded-xl border p-4", verdictClass[scenario.verdict])}>
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest"><ShieldCheck className="h-3.5 w-3.5" /> Second Opinion gate</div>
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest">
+                      <img src="/logo.svg" alt="Second Opinion" className="h-3.5 w-3.5 object-contain" />
+                      <span>Second Opinion gate</span>
+                    </div>
                     <p className="mt-3 font-mono text-2xl font-bold">{EXIT_LABEL[scenario.verdict]}</p>
                     <p className="mt-1 text-xs">{scenario.secondOpinionSaid}</p>
                   </div>

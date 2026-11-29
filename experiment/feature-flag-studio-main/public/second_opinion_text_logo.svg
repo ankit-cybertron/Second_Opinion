@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 64" width="480" height="64" fill="none">
+  <defs>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b892ff"/>
+      <stop offset="100%" stop-color="#7553f1"/>
+    </linearGradient>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="46" font-weight="800">
+    <text x="14" y="48" fill="#ffffff" letter-spacing="1">SECOND</text>
+    <text x="228" y="48" fill="url(#purpleGrad)" letter-spacing="1">OPINION</text>
+  </g>
+</svg>
