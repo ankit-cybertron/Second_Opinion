@@ -21,10 +21,56 @@ Flagsmith makes it easy to run feature-flag experiments. But in production, ship
 
 ---
 
+## System Architecture
+
+```mermaid
+flowchart TD
+    subgraph Flagsmith["Self-Hosted Flagsmith"]
+        Flags["Multivariate Flags (Control vs Treatment)"]
+        SDK["Flagsmith SDKs (Client & Server)"]
+        Flags --> SDK
+        SDK -->|"Emits exposures & events"| PG[("PostgreSQL\n(experimentation_sdkexperimentationevent)")]
+    end
+
+    subgraph SecondOpinion["Second Opinion Trust Layer (Read-Only)"]
+        API_Client["Flagsmith API Client\n(Reads configs & baselines)"]
+        PG_Reader["PostgreSQL Reader\n(Direct read-only event stream)"]
+        
+        Engine{"Statistical Engine\n(7 Verification Checks)"}
+        
+        API_Client --> Engine
+        PG_Reader --> Engine
+        
+        C1["C1: Sample Ratio (Chi-Square)"]
+        C2["C2: Primary Effect (Delta Method & Bayes)"]
+        C3["C3: Guardrails (Tolerance Loss)"]
+        C4["C4: Subgroups (Simpson's Paradox)"]
+        C5["C5: Novelty Effect (Decay Tracking)"]
+        C6["C6: Peeking (mSPRT Always-Valid)"]
+        C7["C7: Data Hygiene (Event Linter)"]
+        
+        Engine --- C1
+        Engine --- C2
+        Engine --- C3
+        Engine --- C4
+        Engine --- C5
+        Engine --- C6
+        Engine --- C7
+    end
+
+    subgraph CICD["Deployment Pipeline (CI/CD)"]
+        Engine -->|"Exit 0"| SHIP["🟢 SHIP: Merge PR / Rollout Winner"]
+        Engine -->|"Exit 10"| HOLD["🟡 HOLD: Continue Experimentation"]
+        Engine -->|"Exit 20"| VETO["🔴 DON'T SHIP: Block Deploy & Alert"]
+    end
+```
+
+---
+
 ## How Flagsmith Experimentation Works with Second Opinion
 
 <p align="center">
-  <img src="docs/flagsmith_rounds.png" alt="Flagsmith Experimentation 4 Rounds with Second Opinion" width="100%"/>
+  <img src="docs/flagsmith_rounds.png" alt="Flagsmith Experimentation 4 Rounds with Second Opinion" width="560"/>
 </p>
 
 1. **Round 01 (Create Flag):** Discovers multivariate flags and baseline controls via Flagsmith's API.
