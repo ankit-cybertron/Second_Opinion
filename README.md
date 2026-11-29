@@ -20,8 +20,14 @@
 [![PyPI version](https://img.shields.io/pypi/v/flagsmith-second-opinion.svg?color=blue)](https://pypi.org/project/flagsmith-second-opinion/)
 [![PyPI Downloads](https://img.shields.io/pypi/dm/flagsmith-second-opinion.svg)](https://pypi.org/project/flagsmith-second-opinion/)
 [![CI](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml/badge.svg)](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml)
+[![Live Simulator](https://img.shields.io/badge/Live%20Simulator-Cloudflare-F38020.svg?logo=cloudflare&logoColor=white)](https://second-opinion.y1-ankit-kt.workers.dev)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
+
+**Live Interactive Simulator:** [https://second-opinion.y1-ankit-kt.workers.dev](https://second-opinion.y1-ankit-kt.workers.dev)  
+**Diagnostics Report:** [https://second-opinion.y1-ankit-kt.workers.dev/report.html](https://second-opinion.y1-ankit-kt.workers.dev/report.html)  
+**How to Use:** [https://second-opinion.y1-ankit-kt.workers.dev/help.html](https://second-opinion.y1-ankit-kt.workers.dev/help.html)  
+**About & Architecture:** [https://second-opinion.y1-ankit-kt.workers.dev/about.html](https://second-opinion.y1-ankit-kt.workers.dev/about.html)
 
 ---
 
@@ -235,9 +241,10 @@ Explore the full documentation suite and live portals:
 
 | Resource | Description | Format |
 | :--- | :--- | :---: |
-| **[How to Use Guide](https://ankit-cybertron.github.io/Second_Opinion/help.html)** | Step-by-step CLI cheat sheet, installation, Flagsmith setup and CI/CD gate | [Web Docs](https://ankit-cybertron.github.io/Second_Opinion/help.html) |
-| **[About & Architecture](https://ankit-cybertron.github.io/Second_Opinion/about.html)** | The "Broken Winner" problem statement, 7-layer verification stack and math | [Web Docs](https://ankit-cybertron.github.io/Second_Opinion/about.html) |
-| **[Interactive Diagnostics Report](https://ankit-cybertron.github.io/Second_Opinion/report.html)** | Sample full evaluation report with side-by-side Flagsmith comparison | [Live Demo](https://ankit-cybertron.github.io/Second_Opinion/report.html) |
+| **[Interactive Deploy Gate Simulator](https://second-opinion.y1-ankit-kt.workers.dev)** | Live visual branch scanner, decision tree and website previews across 7 scenarios | [Live App](https://second-opinion.y1-ankit-kt.workers.dev) |
+| **[How to Use Guide](https://second-opinion.y1-ankit-kt.workers.dev/help.html)** | Step-by-step CLI cheat sheet, installation, Flagsmith setup and CI/CD gate | [Web Docs](https://second-opinion.y1-ankit-kt.workers.dev/help.html) |
+| **[About & Architecture](https://second-opinion.y1-ankit-kt.workers.dev/about.html)** | The "Broken Winner" problem statement, 7-layer verification stack and math | [Web Docs](https://second-opinion.y1-ankit-kt.workers.dev/about.html) |
+| **[Interactive Diagnostics Report](https://second-opinion.y1-ankit-kt.workers.dev/report.html)** | Sample full evaluation report with side-by-side Flagsmith comparison | [Live Demo](https://second-opinion.y1-ankit-kt.workers.dev/report.html) |
 | **[Verification Gates (GATES.md)](docs/GATES.md)** | Specification for all 7 statistical checks, thresholds and exit codes | [Markdown](docs/GATES.md) |
 | **[Mathematical Foundations (methods.md)](docs/methods.md)** | Delta method, Bayesian Expected Loss, mSPRT and FDR control derivations | [Markdown](docs/methods.md) |
 | **[Empirical Findings (FINDINGS.md)](docs/FINDINGS.md)** | Benchmark results across 7 planted traps comparing Flagsmith vs Second Opinion | [Markdown](docs/FINDINGS.md) |
