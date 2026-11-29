@@ -43,3 +43,17 @@ node_modules/
 .wrangler/
 .nitro/
 
+# Media & Video production
+*.mp4
+*.mov
+*.wav
+*.mp3
+docs/intro.html
+docs/intro_snap_*.png
+docs/hook_video_script_20s.md
+scripts/generate_smooth_audio.py
+
+# Internal strategy & drafts
+founder/
+
+
