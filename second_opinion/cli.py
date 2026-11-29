@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
 import sys
+import tempfile
 from typing import Any
 
 from second_opinion.checks import (
@@ -119,9 +121,15 @@ def handle_analyze(args: argparse.Namespace) -> int:
             return 2
 
         sc_info = SCENARIO_CONFIGS[scenario]
-        fixture_path = f"fixtures/{scenario}.csv"
-        if not os.path.exists(fixture_path):
-            write_scenario_csv(scenario, fixture_path)
+        local_fixture = Path("fixtures") / f"{scenario}.csv"
+        if local_fixture.exists():
+            fixture_path = str(local_fixture)
+        else:
+            cache_dir = Path(tempfile.gettempdir()) / "second_opinion"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            fixture_path = str(cache_dir / f"{scenario}.csv")
+            if not os.path.exists(fixture_path):
+                write_scenario_csv(scenario, fixture_path)
 
         source = get_event_source(fixture_path)
         feature_name = "checkout_button"

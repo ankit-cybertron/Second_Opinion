@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import random
 from typing import Any
 
@@ -225,6 +226,9 @@ def write_scenario_csv(scenario_name: str, output_path: str, seed: int = 42) -> 
         "sdk_language",
         "sdk_version",
     ]
+    parent = os.path.dirname(output_path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
     with open(output_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
