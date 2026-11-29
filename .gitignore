@@ -53,6 +53,9 @@ docs/intro_snap_*.png
 docs/hook_video_script_20s.md
 docs/demo_video_script.md
 docs/SHOTLIST.md
+docs/ad_verification_frames/
+docs/logos/
+build_ad_20s/
 scripts/generate_smooth_audio.py
 
 # Internal strategy & drafts
