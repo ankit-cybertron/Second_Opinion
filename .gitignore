@@ -51,6 +51,8 @@ node_modules/
 docs/intro.html
 docs/intro_snap_*.png
 docs/hook_video_script_20s.md
+docs/demo_video_script.md
+docs/SHOTLIST.md
 scripts/generate_smooth_audio.py
 
 # Internal strategy & drafts

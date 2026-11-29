@@ -4,7 +4,11 @@
 
 <p align="center">
   <a href="https://pypi.org/project/flagsmith-second-opinion/">
-    <img src="docs/second_opinion_text_logo.png" alt="Second Opinion" width="380"/>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/second_opinion_text_logo.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/second_opinion_text_logo_light.png">
+      <img src="docs/second_opinion_text_logo.png" alt="Second Opinion" width="380"/>
+    </picture>
   </a>
 </p>
 
@@ -18,6 +22,25 @@
 [![CI](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml/badge.svg)](https://github.com/ankit-cybertron/Second_Opinion/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
+
+---
+
+## 📚 Documentation Hub
+
+Explore the full documentation suite and live portals:
+
+| Resource | Description | Format |
+| :--- | :--- | :---: |
+| 📖 **[How to Use Guide](https://ankit-cybertron.github.io/Second_Opinion/help.html)** | Step-by-step CLI cheat sheet, installation, Flagsmith setup & CI/CD gate | [Web Docs ↗](https://ankit-cybertron.github.io/Second_Opinion/help.html) |
+| 🏛️ **[About & Architecture](https://ankit-cybertron.github.io/Second_Opinion/about.html)** | The "Broken Winner" problem statement, 7-layer verification stack & math | [Web Docs ↗](https://ankit-cybertron.github.io/Second_Opinion/about.html) |
+| 📊 **[Interactive Diagnostics Report](https://ankit-cybertron.github.io/Second_Opinion/report.html)** | Sample full evaluation report with side-by-side Flagsmith comparison | [Live Demo ↗](https://ankit-cybertron.github.io/Second_Opinion/report.html) |
+| 🛡️ **[Verification Gates (GATES.md)](docs/GATES.md)** | Specification for all 7 statistical checks, thresholds & exit codes | [Markdown](docs/GATES.md) |
+| 📐 **[Mathematical Foundations (methods.md)](docs/methods.md)** | Delta method, Bayesian Expected Loss, mSPRT & FDR control derivations | [Markdown](docs/methods.md) |
+| 🔬 **[Empirical Findings (FINDINGS.md)](docs/FINDINGS.md)** | Benchmark results across 7 planted traps comparing Flagsmith vs Second Opinion | [Markdown](docs/FINDINGS.md) |
+| 🥋 **[Red Team Suite (RED_TEAM.md)](docs/RED_TEAM.md)** | Adversarial stress testing, telemetry corruption & edge cases | [Markdown](docs/RED_TEAM.md) |
+| 📋 **[System Specification (SPEC.md)](docs/SPEC.md)** | Full technical specification and architectural bounds | [Markdown](docs/SPEC.md) |
+
+---
 
 ---
 

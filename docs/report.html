@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostics Report · Second Opinion</title>
+<meta name="description" content="Experiment diagnostics and deploy gate report for checkout_button.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.2 8 11 4.6-1.8 8-6 8-11V5z' fill='%2310b981'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="report.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.400 9.200 8 11 4.600-1.800 8-6 8-11V5l-8-3Z" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round"/><path d="m7.500 12 2.500 2.500L15 9.500" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="14.500" r="1.200" fill="#f59e0b"/></svg><span>Second Opinion</span><span class="badge">for Flagsmith</span></a>
+    <nav class="nav" aria-label="Pages"><a href="report.html" aria-current="page">Report / Diagnostics</a><a href="help.html">How to Use</a><a href="about.html">About &amp; Architecture</a></nav>
+    <div class="ext">
+      <a href="http://localhost:5173/" target="_blank" rel="noopener" title="Runs locally at localhost:5173">Live Simulator ↗</a>
+      <a href="https://pypi.org/project/flagsmith-second-opinion/" target="_blank" rel="noopener">PyPI (v0.1.1) ↗</a>
+      <a href="https://github.com/ankit-cybertron/Second_Opinion" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+<main class="page">
+<section class="card">
+  <div class="report-head">
+    <div><p class="eyebrow">Experimentation diagnostics and deploy gate report</p><h1>checkout_button</h1></div>
+    <span class="chip skip">DEMO FIXTURE: hidden-harm</span>
+  </div>
+  <dl class="meta">
+    <div><dt>Environment</dt><dd>Development</dd></div>
+    <div><dt>Sample size</dt><dd>24,000 identities<small>12,000 per variant</small></dd></div>
+    <div><dt>Generated</dt><dd><time datetime="2026-11-30T02:32:00+05:30">30 Nov 2026, 02:32 IST</time><small>Static snapshot, v0.1.1</small></dd></div>
+    <div><dt>Data hash</dt><dd><code>4b7e48dc2d53</code><small>Synthetic data</small></dd></div>
+  </dl>
+</section>
+
+<div class="versus">
+  <section class="card claim">
+    <p class="eyebrow">Flagsmith dashboard claim</p>
+    <p class="headline t-pass">Winning</p>
+    <p><strong>99.7%</strong> chance to win · <strong>+13.3%</strong> lift</p>
+    <p class="small">Recomputed by Second Opinion's replica of Flagsmith's delta method. The repository records the same values from a live Flagsmith results API for this scenario.</p>
+  </section>
+  <section class="card decision">
+    <p class="eyebrow">Second Opinion decision</p>
+    <p class="headline t-fail">VETO: DON'T SHIP</p>
+    <p><span class="chip fail">EXIT 20</span></p>
+    <p class="small">Block the rollout. One veto outweighs any number of passing layers.</p>
+  </section>
+</div>
+
+<section class="alert" role="alert">
+  <span class="chip fail">ROOT CAUSE · L4</span>
+  <h2>Vetoed at L4: <code>platform=mobile</code> conversion is down 16.2%</h2>
+  <p>95% interval −26.4% to −4.5%, p = 0.0076, 6,000 identities per arm. Desktop is up 40.2%, so the overall +13.3% hides the mobile loss.
+  This is hidden segment harm, often loosely called Simpson's paradox. <a href="#l4">See the segment table</a>.</p>
+</section>
+
+<h2>Seven diagnostic layers</h2>
+<ul class="strip" aria-label="Layer status summary"><li><a href="#l1">L1<span class="chip pass">PASS</span></a></li><li><a href="#l2">L2<span class="chip pass">PASS</span></a></li><li><a href="#l3">L3<span class="chip skip">N/A</span></a></li><li><a href="#l4">L4<span class="chip fail">VETO</span></a></li><li><a href="#l5">L5<span class="chip skip">SKIP</span></a></li><li><a href="#l6">L6<span class="chip warn">HOLD</span></a></li><li><a href="#l7">L7<span class="chip pass">PASS</span></a></li></ul>
+<details class="layer" id="l1">
+<summary><span class="lid">L1</span><span class="ltitle"><strong>Sample Ratio Mismatch</strong><span>Is traffic split the way the flag says?</span></span><span class="chip pass">PASS</span></summary>
+<div class="layer-body"><p>Observed counts match the configured 50/50 split exactly.</p><div class="table-wrap"><table><thead><tr><th>Variant</th><th class="num">Expected</th><th class="num">Observed</th></tr></thead><tbody><tr><td>control</td><td class="num">12,000</td><td class="num">12,000</td></tr><tr><td>treatment</td><td class="num">12,000</td><td class="num">12,000</td></tr></tbody></table></div><p class="small">Chi-squared = 0.00, df = 1, p = 1.0000. A veto needs p &lt; 0.001; p &lt; 0.01 warns.</p></div>
+</details><details class="layer" id="l2">
+<summary><span class="lid">L2</span><span class="ltitle"><strong>Primary Effect &amp; Bayesian Risk</strong><span>Does the primary metric (purchase) improve overall?</span></span><span class="chip pass">PASS</span></summary>
+<div class="layer-body"><div class="table-wrap"><table><thead><tr><th>Variant</th><th class="num">Identities</th><th class="num">Conversions</th><th class="num">Rate</th></tr></thead><tbody><tr><td>control</td><td class="num">12,000</td><td class="num">969</td><td class="num">8.08%</td></tr><tr><td>treatment</td><td class="num">12,000</td><td class="num">1,098</td><td class="num">9.15%</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Measure</th><th class="num">Value</th></tr></thead><tbody><tr><td>Relative lift (95% credible interval)</td><td class="num">+13.3% (+4.3%, +23.0%)</td></tr><tr><td>Chance to win (Bayesian)</td><td class="num">99.8%</td></tr><tr><td>Two-proportion z-test</td><td class="num">z = 2.97, p = 0.0030</td></tr><tr><td>Expected loss if treatment ships</td><td class="num">0.00016 percentage points</td></tr></tbody></table></div><p class="small">The aggregate result is a genuine win. The problem only appears when users are split by platform (L4).</p></div>
+</details><details class="layer" id="l3">
+<summary><span class="lid">L3</span><span class="ltitle"><strong>Guardrail Protection</strong><span>Did a metric you must not damage get worse?</span></span><span class="chip skip">NOT CONFIGURED</span></summary>
+<div class="layer-body"><p>The <code>hidden-harm</code> scenario defines no guardrail metrics, so nothing was tested. The engine records this as a pass with the message “No guardrail metrics configured.”</p><div class="ref"><h3>Reference: separate <code>guardrail</code> fixture (not part of this verdict)</h3><div class="table-wrap"><table><thead><tr><th>Metric</th><th class="num">Control</th><th class="num">Treatment</th><th class="num">Change</th><th class="num">Tolerance</th><th class="num">P(harm &gt; tolerance)</th></tr></thead><tbody><tr><td>refund_requested</td><td class="num">1.83%</td><td class="num">3.33%</td><td class="num"><span class="t-fail">+81.8%</span></td><td class="num">10%</td><td class="num">99.9%</td></tr></tbody></table></div><p class="small">That run ends in DON'T SHIP. A veto needs P(harm &gt; tolerance) ≥ 90%; ≥ 70% warns.</p></div></div>
+</details><details class="layer is-veto" id="l4" open>
+<summary><span class="lid">L4</span><span class="ltitle"><strong>Subgroup Harm</strong><span>Is any segment worse off while the average looks good?</span></span><span class="chip fail">VETO</span></summary>
+<div class="layer-body"><p>Mobile users convert less on the treatment. Desktop gains are large enough to hide it in the average.</p><div class="table-wrap"><table><thead><tr><th>platform</th><th class="num">Control</th><th class="num">Treatment</th><th class="num">Lift</th><th class="num">95% interval</th><th class="num">p-value</th></tr></thead><tbody><tr><td>desktop</td><td class="num">506 / 6,000 (8.43%)</td><td class="num">710 / 6,000 (11.83%)</td><td class="num"><span class="t-pass">+40.2%</span></td><td class="num">+25.8% to +56.3%</td><td class="num">6.8 × 10⁻¹⁰</td></tr><tr class="harm"><td>mobile</td><td class="num">463 / 6,000 (7.72%)</td><td class="num">388 / 6,000 (6.47%)</td><td class="num"><span class="t-fail">−16.2%</span></td><td class="num">−26.4% to −4.5%</td><td class="num">0.0076</td></tr></tbody></table></div><div class="forest" role="img" aria-label="Relative lift with 95% intervals. Desktop plus 40.2 percent. Mobile minus 16.2 percent, interval entirely below zero."><div class="frow posi"><span>desktop</span><span class="track"><span class="zero"></span><span class="ci" style="left:59.82%;width:27.73%"></span><span class="pt" style="left:72.91%"></span></span><span class="val">+40.2%</span></div><div class="frow neg"><span>mobile</span><span class="track"><span class="zero"></span><span class="ci" style="left:12.36%;width:19.91%"></span><span class="pt" style="left:21.64%"></span></span><span class="val">−16.2%</span></div><p class="small">Relative lift with 95% interval. The vertical line is zero.</p></div><p class="small">Veto rule: negative lift with the 95% interval entirely below zero, or chance to win ≤ 5% (mobile: 0.4%), with at least 200 identities per arm. Platform mix is balanced across arms (p = 1.0000). Both segments also pass Benjamini–Hochberg at q = 0.10.</p></div>
+</details><details class="layer" id="l5">
+<summary><span class="lid">L5</span><span class="ltitle"><strong>Novelty Decay</strong><span>Does the Day 1 lift survive on Days 2–3?</span></span><span class="chip skip">SKIPPED</span></summary>
+<div class="layer-body"><p>Not evaluated: the control arm has 0 conversions in the later window, below the minimum of 10.</p><div class="ref"><h3>Reference: separate <code>novelty</code> fixture (not part of this verdict)</h3><div class="table-wrap"><table><thead><tr><th>Window</th><th class="num">Control</th><th class="num">Treatment</th><th class="num">Lift</th><th class="num">Chance to win</th></tr></thead><tbody><tr><td>Day 1</td><td class="num">5.40%</td><td class="num">9.86%</td><td class="num">+82.7%</td><td class="num">100.0%</td></tr><tr><td>Days 2–3</td><td class="num">3.30%</td><td class="num">3.36%</td><td class="num">+2.0%</td><td class="num">56.0%</td></tr></tbody></table></div><p class="small">That run ends in DON'T SHIP.</p></div></div>
+</details><details class="layer" id="l6">
+<summary><span class="lid">L6</span><span class="ltitle"><strong>Sequential Stopping (mSPRT)</strong><span>Is it safe to stop, even after repeated peeking?</span></span><span class="chip warn">HOLD</span></summary>
+<div class="layer-body"><div class="table-wrap"><table><thead><tr><th>Measure</th><th class="num">Value</th><th class="num">Needed to stop</th></tr></thead><tbody><tr><td>Always-valid p-value</td><td class="num">0.0716</td><td class="num">≤ 0.05</td></tr><tr><td>Likelihood ratio</td><td class="num">13.97</td><td class="num">≥ 20</td></tr><tr><td>Expected loss (proportion)</td><td class="num">0.0000016</td><td class="num">≤ 0.001</td></tr></tbody></table></div><p class="small">The ordinary p-value in L2 (0.0030) looks decisive. The always-valid one does not yet. On its own this would give HOLD (exit 10); the L4 veto takes precedence.</p></div>
+</details><details class="layer" id="l7">
+<summary><span class="lid">L7</span><span class="ltitle"><strong>Event Data Quality</strong><span>Can the event stream be trusted?</span></span><span class="chip pass">PASS</span></summary>
+<div class="layer-body"><div class="table-wrap"><table><thead><tr><th>Check</th><th class="num">Result</th></tr></thead><tbody><tr><td>Total events / conversion events</td><td class="num">26,067 / 2,067</td></tr><tr><td>Duplicate events</td><td class="num">0</td></tr><tr><td>Event-name casing or whitespace mismatches</td><td class="num">0</td></tr><tr><td>Conversions without a prior exposure</td><td class="num">0</td></tr><tr><td>Identities exposed to more than one variant</td><td class="num">0</td></tr></tbody></table></div></div>
+</details>
+
+<section class="card actionbar">
+  <div><h3>Re-run in terminal</h3><p class="small">Exits with code 20, which is expected for this demo.</p></div>
+  <div class="code"><pre><code id="rerun">so analyze --demo hidden-harm</code></pre><button type="button" class="copy" data-target="rerun">Copy</button></div>
+</section>
+</main>
+<footer>Second Opinion v0.1.1 · BSD-3-Clause · <a href="https://github.com/ankit-cybertron/Second_Opinion">Source</a> · <a href="https://pypi.org/project/flagsmith-second-opinion/">PyPI</a></footer>
+<script src="site.js"></script>
+</body>
+</html>
