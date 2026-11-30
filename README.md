@@ -235,6 +235,14 @@ Second Opinion is designed specifically for **Track 03** of the WeMakeDevs Flags
 
 ---
 
+## Track 04: Flagsmith Agent Skills
+
+Second Opinion includes a production-ready Agent Skill adhering to the Agent Skills standard for Claude Code, Antigravity, Cursor, and Windsurf:
+
+- **[`flagsmith-safe-rollout`](skills/flagsmith-safe-rollout/SKILL.md):** An autonomous release engineer skill that guides AI coding agents to inspect Flagsmith feature flags, execute 7-layer Second Opinion statistical audits (`so analyze`), and safely promote winning variants to 100% rollout in Flagsmith only when cleared by `Exit 0 (SHIP)`.
+
+---
+
 ## Documentation Hub
 
 Explore the full documentation suite and live portals:
@@ -245,6 +253,7 @@ Explore the full documentation suite and live portals:
 | **[How to Use Guide](https://second-opinion.y1-ankit-kt.workers.dev/help.html)** | Step-by-step CLI cheat sheet, installation, Flagsmith setup and CI/CD gate | [Web Docs](https://second-opinion.y1-ankit-kt.workers.dev/help.html) |
 | **[About & Architecture](https://second-opinion.y1-ankit-kt.workers.dev/about.html)** | The "Broken Winner" problem statement, 7-layer verification stack and math | [Web Docs](https://second-opinion.y1-ankit-kt.workers.dev/about.html) |
 | **[Interactive Diagnostics Report](https://second-opinion.y1-ankit-kt.workers.dev/report.html)** | Sample full evaluation report with side-by-side Flagsmith comparison | [Live Demo](https://second-opinion.y1-ankit-kt.workers.dev/report.html) |
+| **[Agent Skill (SKILL.md)](skills/flagsmith-safe-rollout/SKILL.md)** | Track 04 autonomous agent skill to audit and promote Flagsmith flags | [Agent Skill](skills/flagsmith-safe-rollout/SKILL.md) |
 | **[Verification Gates (GATES.md)](docs/GATES.md)** | Specification for all 7 statistical checks, thresholds and exit codes | [Markdown](docs/GATES.md) |
 | **[Mathematical Foundations (methods.md)](docs/methods.md)** | Delta method, Bayesian Expected Loss, mSPRT and FDR control derivations | [Markdown](docs/methods.md) |
 | **[Empirical Findings (FINDINGS.md)](docs/FINDINGS.md)** | Benchmark results across 7 planted traps comparing Flagsmith vs Second Opinion | [Markdown](docs/FINDINGS.md) |
