@@ -1,12 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 64" width="480" height="64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 68" width="490" height="68" fill="none">
   <defs>
     <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#b892ff"/>
       <stop offset="100%" stop-color="#7553f1"/>
     </linearGradient>
+    <filter id="badgeGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#7553f1" flood-opacity="0.3"/>
+    </filter>
   </defs>
-  <g font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="46" font-weight="800">
-    <text x="14" y="48" fill="#ffffff" letter-spacing="1">SECOND</text>
-    <text x="228" y="48" fill="url(#purpleGrad)" letter-spacing="1">OPINION</text>
+  <rect x="2" y="2" width="486" height="64" rx="32" fill="#0A0E17" stroke="rgba(117, 83, 241, 0.65)" stroke-width="2" filter="url(#badgeGlow)"/>
+  <g transform="translate(32, 16) scale(0.9)">
+    <path d="M18 3L4 9v9c0 8.84 5.97 17.1 14 19 8.03-1.9 14-10.16 14-19V9l-14-6z" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 18l4 4 8-8" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="26" cy="24" r="2.5" fill="#F59E0B"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="33" font-weight="900">
+    <text x="80" y="45" fill="#FFFFFF" letter-spacing="1">SECOND</text>
+    <text x="234" y="45" fill="url(#purpleGrad)" letter-spacing="1">OPINION</text>
   </g>
 </svg>

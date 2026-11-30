@@ -377,7 +377,7 @@ export function WebsitePreviewModal({ preview, onClose }: Props) {
               )}
 
               {/* Standard Baseline Newsletter Form */}
-              {(isMain || preview.id === "new-checkout") && (
+              {isMain && (
                 <div className="my-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
                   <div className="font-bold text-slate-900 text-sm mb-1">Subscribe to The Dispatch</div>
                   <p className="text-xs text-slate-600 mb-3">Weekly engineering deep-dives delivered to your inbox.</p>
@@ -407,10 +407,10 @@ export function WebsitePreviewModal({ preview, onClose }: Props) {
 
               {/* Desktop inline version for Simpson's Paradox */}
               {preview.id === "new-checkout" && device === "desktop" && (
-                <div className="my-4 rounded-xl border border-emerald-300 bg-emerald-50/90 p-4 shadow-sm">
+                <div className="my-5 rounded-xl border border-emerald-300 bg-emerald-50/90 p-4 sm:p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs sm:text-sm mb-1">
+                      <div className="flex items-center gap-2 text-emerald-950 font-bold text-xs sm:text-sm mb-1">
                         <Check className="h-4 w-4 text-emerald-600 shrink-0" />
                         <span>Desktop Variant A: Clean Non-Intrusive Banner</span>
                       </div>
@@ -440,23 +440,22 @@ export function WebsitePreviewModal({ preview, onClose }: Props) {
               </div>
             </div>
 
-            {/* SIMPSON'S PARADOX MOBILE INTRUSIVE OVERLAY: COVERS THE PRINT */}
+            {/* SIMPSON'S PARADOX MOBILE OVERFLOWING MODAL: OVERLAYS AND COVERS THE PRINT */}
             {preview.id === "new-checkout" && device === "mobile" && (
-              <div className="absolute inset-x-0 bottom-0 top-[35%] bg-gradient-to-t from-white via-white/98 to-white/80 backdrop-blur-[2px] p-5 flex flex-col justify-end border-t-2 border-rose-500 shadow-2xl z-30 animate-in fade-in slide-in-from-bottom-6 duration-300">
-                <div className="rounded-xl border-2 border-rose-400 bg-rose-50 p-4 shadow-xl">
-                  <div className="flex items-start gap-2 text-rose-950 font-bold text-xs sm:text-sm mb-1.5">
-                    <ShieldAlert className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                    <span>Variant A: Intrusive Sticky Paywall Overlay</span>
-                  </div>
-                  <p className="text-xs text-rose-900 leading-snug mb-3 font-medium">
-                    <strong>🛑 Obstructing Mobile Print:</strong> This unclosable sticky modal completely covers the article print and reading area, causing an immediate <strong>-16.2% mobile conversion crash</strong> (Simpson's Paradox)!
-                  </p>
-                  <button className="w-full rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 text-xs shadow-md transition">
-                    Subscribe $9.99/mo to Unlock Full Article
-                  </button>
-                  <p className="mt-2 text-[10px] text-center text-rose-700 font-mono font-semibold">
-                    Mobile users bounce without reading
-                  </p>
+              <div className="relative -mt-36 z-20 border-t-2 border-dashed border-rose-400 bg-rose-50/98 backdrop-blur-sm p-4 sm:p-5 shadow-[0_-16px_36px_rgba(244,63,94,0.35)] animate-in fade-in slide-in-from-bottom-8 duration-300">
+                <div className="flex items-start gap-2 text-rose-900 font-bold text-xs sm:text-sm mb-1">
+                  <ShieldAlert className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                  <span>Variant A: Intrusive Sticky Modal Overlay Active</span>
+                </div>
+                <p className="text-xs text-rose-800 leading-relaxed mb-3">
+                  <strong className="text-rose-950">🔴 On Mobile View:</strong> This sticky prompt has <strong>overflowed the viewport</strong>, completely covering the article print and action buttons, causing a severe <strong>-16.2% mobile drop (Simpson's Paradox)!</strong>
+                </p>
+                <button className="w-full rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 text-xs shadow-md transition">
+                  Subscribe to Read Full Article
+                </button>
+                <div className="mt-2 flex items-center justify-between text-[10px] text-rose-600 font-mono">
+                  <span>⚠️ Print Obstructed</span>
+                  <span>Bounce Rate: +78%</span>
                 </div>
               </div>
             )}
